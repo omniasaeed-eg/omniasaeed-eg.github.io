@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>GRIDEX — محاكاة تشغيل المنظومة</title>
+<style>
+
+:root{
+  --bg:#070f1a; --bg2:#0c1727; --panel:rgba(255,255,255,.045); --panel2:rgba(255,255,255,.075);
+  --line:rgba(120,180,255,.16); --line2:rgba(120,180,255,.30);
+  --ink:#e9f2fb; --mute:#8ea6bf; --mute2:#6b829b;
+  --sky:#4fb0ff; --amber:#ffb347; --sun:#ffd166; --gen:#3fdfc4; --red:#ff5f6d; --green:#35d39a; --violet:#a78bfa;
+  --r:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1200px 700px at 78% -8%, #14304d 0%, transparent 62%),
+    radial-gradient(900px 600px at 8% 105%, #0f2a3a 0%, transparent 60%),
+    linear-gradient(180deg,#070f1a,#060c15 60%,#050a11);
+  color:var(--ink);
+  font-family:"Noto Sans Arabic","Noto Kufi Arabic","Segoe UI",Tahoma,system-ui,-apple-system,sans-serif;
+  font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased;
+  padding-bottom:40px;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 14px}
+h1,h2,h3,h4{margin:0;font-weight:700;line-height:1.35}
+p{margin:0}
+button{font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+  padding:8px 12px;cursor:pointer;transition:.15s;font-size:13.5px}
+button:hover{background:rgba(255,255,255,.12);border-color:var(--line2)}
+button:active{transform:translateY(1px)}
+button.on{background:linear-gradient(180deg,rgba(79,176,255,.28),rgba(79,176,255,.14));border-color:rgba(79,176,255,.65);color:#dcefff}
+button.warn.on{background:linear-gradient(180deg,rgba(255,95,109,.28),rgba(255,95,109,.12));border-color:rgba(255,95,109,.6);color:#ffd8dc}
+.tnum{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+
+/* ---------- header ---------- */
+header.top{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  background:linear-gradient(180deg,rgba(7,15,26,.94),rgba(7,15,26,.72));border-bottom:1px solid var(--line)}
+.topbar{display:flex;align-items:center;gap:12px;padding:10px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.mark{width:38px;height:38px;border-radius:11px;flex:0 0 auto;
+  background:linear-gradient(145deg,#2a7bd4,#0e3f77 60%,#08243f);border:1px solid rgba(120,190,255,.45);
+  display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(30,120,220,.35),inset 0 1px 0 rgba(255,255,255,.18)}
+.mark svg{width:22px;height:22px}
+.brand h1{font-size:16.5px;letter-spacing:.2px}
+.brand .sub{font-size:11.5px;color:var(--mute);margin-top:1px}
+.clock{margin-inline-start:auto;display:flex;align-items:center;gap:8px}
+.tpill{display:flex;align-items:baseline;gap:6px;background:var(--panel);border:1px solid var(--line);
+  border-radius:11px;padding:6px 11px}
+.tpill .t{font-size:19px;font-weight:700;letter-spacing:.5px}
+.tpill .l{font-size:10.5px;color:var(--mute)}
+.hbtn{display:flex;gap:6px}
+.hbtn button{padding:7px 11px;font-size:12.5px}
+
+/* ---------- sections ---------- */
+section{margin-top:16px}
+.sechead{display:flex;align-items:baseline;gap:10px;margin-bottom:9px;flex-wrap:wrap}
+.sechead h2{font-size:15px;color:#cfe6ff}
+.sechead .hint{font-size:11.5px;color:var(--mute2)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:13px}
+
+/* ---------- controls ---------- */
+.ctrlgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+.cbox{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:11px 12px}
+.cbox .ttl{font-size:11.5px;color:var(--mute);margin-bottom:7px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.cbox .ttl b{color:var(--ink);font-size:12.5px}
+.btnrow{display:flex;gap:6px;flex-wrap:wrap}
+.btnrow button{flex:1 1 auto;padding:7px 9px;font-size:12.5px;text-align:center}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:26px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(90deg,rgba(79,176,255,.55),rgba(79,176,255,.18))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;margin-top:-6px;
+  background:#dff1ff;border:3px solid #2b86d8;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+input[type=range]::-moz-range-track{height:5px;border-radius:3px;background:rgba(79,176,255,.4)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#dff1ff;border:3px solid #2b86d8}
+.val{font-size:13px;font-weight:700;color:#dcefff}
+.scenrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px}
+.scenrow button{padding:9px 8px;font-size:12.5px;line-height:1.3}
+.scenrow button small{display:block;font-size:10.5px;color:var(--mute);margin-top:2px;font-weight:400}
+
+/* ---------- diagram ---------- */
+.diagrambox{background:linear-gradient(180deg,rgba(10,22,38,.92),rgba(8,17,29,.92));border:1px solid var(--line);
+  border-radius:var(--r);padding:6px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+.diagrambox svg{display:block;width:100%;min-width:880px;height:auto}
+.scrollhint{display:none;font-size:11px;color:var(--mute2);margin-top:5px;text-align:center}
+@media (max-width:940px){.scrollhint{display:block}}
+.node rect.box{fill:rgba(255,255,255,.045);stroke:rgba(140,190,255,.22);stroke-width:1.2}
+.node.act rect.box{stroke-width:1.8}
+.node text{fill:var(--ink);font-family:inherit}
+.node .t1{font-size:13.5px;font-weight:700}
+.node .t2{font-size:10.5px;fill:var(--mute)}
+.node .val{font-size:15px;font-weight:700}
+.node .chip{fill:rgba(255,255,255,.06);stroke:rgba(140,190,255,.18);stroke-width:1}
+.node .chipt{font-size:9.5px;fill:#b9d3ea}
+.wire{fill:none;stroke:#2a3d52;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;transition:stroke .3s}
+.wire.live{stroke-dasharray:9 8;animation:flow 1.1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-34}}
+.mbadge rect{fill:rgba(6,14,24,.95);stroke:rgba(140,190,255,.3);stroke-width:1}
+.mbadge text{font-size:11px;font-weight:700;fill:#dcefff;font-family:inherit}
+.mbadge text.s{font-size:8.5px;font-weight:400;fill:var(--mute)}
+.port{fill:#16283c;stroke:rgba(140,190,255,.45);stroke-width:1.4}
+.port.on{fill:#7fe3c4;stroke:#7fe3c4}
+.dlabel{font-size:9.5px;fill:var(--mute2);font-family:inherit}
+.ats rect{fill:rgba(255,179,71,.12);stroke:rgba(255,179,71,.55)}
+.ats text{font-size:10px;font-weight:700;fill:#ffd79a;font-family:inherit}
+
+/* ---------- meters ---------- */
+/* أرقام لاتينية + وحدات: اتجاه LTR مع محاذاة يمين */
+.mcard .mv,.mcard .ms,.bcell .v,.alertbox .meta .v,.loglist .t,.tpill .t{direction:ltr;text-align:right}
+.mcard .mn i{direction:rtl}
+
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:9px}
+.mcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 11px;position:relative;overflow:hidden}
+.mcard .mn{font-size:11px;color:var(--mute);display:flex;justify-content:space-between;gap:6px}
+.mcard .mn i{font-style:normal;font-size:9.5px;color:var(--mute2)}
+.mcard .mv{font-size:20px;font-weight:700;margin-top:2px;letter-spacing:.3px}
+.mcard .mv span{font-size:11px;color:var(--mute);font-weight:400;margin-inline-start:3px}
+.mcard .ms{font-size:10.5px;color:var(--mute2);margin-top:1px}
+.mcard .bar{position:absolute;inset-inline:0;bottom:0;height:3px;background:rgba(255,255,255,.06)}
+.mcard .bar i{display:block;height:100%;width:0;transition:width .3s}
+.mcard.k1 .bar i{background:var(--amber)} .mcard.k2 .bar i{background:var(--sky)}
+.mcard.k3 .bar i{background:var(--sun)} .mcard.k4 .bar i{background:var(--gen)}
+.mcard.off{opacity:.45}
+
+/* ---------- balance ---------- */
+.balance{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-top:10px}
+.bcell{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.bcell .l{font-size:11px;color:var(--mute)}
+.bcell .v{font-size:20px;font-weight:700;margin-top:1px}
+.bcell .v span{font-size:11px;color:var(--mute);font-weight:400}
+.bcell.diff .v{color:var(--green)}
+.bcell.diff.bad .v{color:var(--red)}
+.bar2{height:12px;border-radius:7px;background:rgba(255,255,255,.06);overflow:hidden;margin-top:8px;display:flex}
+.bar2 i{display:block;height:100%}
+.status{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(53,211,154,.15);flex:0 0 auto}
+.dot.bad{background:var(--red);box-shadow:0 0 0 4px rgba(255,95,109,.16);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(255,95,109,.05)}}
+.subtable{width:100%;border-collapse:collapse;margin-top:10px;font-size:12.5px}
+.subtable th{font-weight:600;color:var(--mute);font-size:11px;text-align:right;padding:5px 6px;border-bottom:1px solid var(--line)}
+.subtable td{padding:6px;border-bottom:1px solid rgba(120,180,255,.07)}
+.subtable td.n{font-variant-numeric:tabular-nums}
+.subtable tr.bad td{color:#ffb9c0}
+
+/* ---------- chart ---------- */
+.chartbox{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px 6px}
+.chartbox canvas{width:100%;height:190px;display:block}
+.legend{display:flex;gap:14px;font-size:11px;color:var(--mute);margin-bottom:4px;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-inline-end:5px}
+
+/* ---------- alerts ---------- */
+.alertbox{border-radius:var(--r);border:1px solid rgba(255,95,109,.45);background:linear-gradient(180deg,rgba(255,95,109,.12),rgba(255,95,109,.04));padding:12px 14px}
+.alertbox.ok{border-color:rgba(53,211,154,.35);background:linear-gradient(180deg,rgba(53,211,154,.09),rgba(53,211,154,.02))}
+.alertbox h3{font-size:14px;display:flex;align-items:center;gap:8px}
+.alertbox .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:9px}
+.alertbox .meta div{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.07);border-radius:9px;padding:7px 9px}
+.alertbox .meta .l{font-size:10.5px;color:var(--mute)}
+.alertbox .meta .v{font-size:14px;font-weight:700}
+.alertbox .why{margin-top:9px;font-size:12.5px;color:#ffd9dd;background:rgba(0,0,0,.2);border-radius:9px;padding:8px 10px}
+.loglist{list-style:none;padding:0;margin:8px 0 0;max-height:170px;overflow:auto;font-size:12px}
+.loglist li{display:flex;gap:8px;padding:5px 2px;border-bottom:1px solid rgba(120,180,255,.07)}
+.loglist li .t{color:var(--mute2);font-variant-numeric:tabular-nums;flex:0 0 auto;font-size:11px}
+.loglist li .x{flex:1}
+.loglist li.bad .x{color:#ffc2c7} .loglist li.good .x{color:#b6f0da}
+
+/* ---------- explanation ---------- */
+.grp{margin-top:10px}
+.grp>h3{font-size:13.5px;color:#cfe6ff;margin-bottom:7px;display:flex;align-items:center;gap:8px}
+.grp>h3 i{width:4px;height:15px;border-radius:2px;background:var(--sky);display:inline-block}
+.pcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:7px;overflow:hidden}
+.pcard summary{list-style:none;cursor:pointer;padding:8px 12px;display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;position:relative}
+.pcard summary::before{content:'+';position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#6b829b;font-size:15px;font-weight:400}
+.pcard[open] summary::before{content:'-'}
+.pcard summary::-webkit-details-marker{display:none}
+.pcard summary .en{font-size:10.5px;color:var(--mute);font-weight:400;margin-inline-start:auto;direction:ltr;text-align:left}
+.pcard summary .num{flex:0 0 auto;width:22px;height:22px;border-radius:7px;background:rgba(79,176,255,.14);
+  border:1px solid rgba(79,176,255,.3);color:#9fd0ff;font-size:11px;display:flex;align-items:center;justify-content:center}
+.pcard .body{padding:2px 12px 11px;font-size:12.5px;color:#c8dcee}
+.pcard .body b{color:#fff}
+.pcard .body .row{margin-top:6px;display:flex;gap:7px}
+.pcard .body .row .k{flex:0 0 62px;color:var(--mute);font-size:11.5px;padding-top:1px}
+.pcard .body .row .v{flex:1}
+.pcard.hl{border-color:rgba(255,179,71,.7);box-shadow:0 0 0 2px rgba(255,179,71,.16)}
+.note{font-size:12px;color:var(--mute);background:rgba(79,176,255,.06);border:1px solid rgba(79,176,255,.18);
+  border-radius:10px;padding:9px 11px;margin-top:9px}
+
+/* ---------- caption / demo ---------- */
+#cap{position:fixed;left:50%;transform:translateX(-50%);bottom:26px;z-index:60;max-width:min(760px,92vw);
+  background:rgba(6,14,24,.94);border:1px solid rgba(255,179,71,.55);border-radius:14px;padding:13px 20px;
+  font-size:17px;font-weight:700;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.6);display:none;line-height:1.5}
+#cap small{display:block;font-size:12.5px;font-weight:400;color:var(--mute);margin-top:4px}
+body.rec header.top,body.rec .controls,body.rec #secExplain,body.rec #secLog,body.rec .hbtn,body.rec .sechead,body.rec footer{display:none}
+body.rec{padding-top:0;background:#050a11}
+body.rec .wrap{max-width:1220px;padding:104px 24px 0}
+body.rec #cap{top:14px;bottom:auto;font-size:25px;max-width:min(1400px,92vw);padding:13px 26px;background:rgba(6,14,24,.97)}
+body.rec #cap small{font-size:15px;margin-top:3px}
+#fade{position:fixed;inset:0;background:#050a11;opacity:0;pointer-events:none;z-index:99}
+.scrollhint{display:none!important}
+footer{margin-top:22px;font-size:11.5px;color:var(--mute2);text-align:center;line-height:1.7}
+@media (max-width:640px){
+  body{font-size:14.5px}
+  .brand .sub{display:none}
+  .brand h1{font-size:13.5px;line-height:1.3}
+  .mark{width:32px;height:32px;border-radius:9px}
+  .topbar{padding:8px 0;gap:8px}
+  .tpill{padding:5px 9px}
+  .hbtn button{padding:6px 9px;font-size:11.5px}
+  .brand h1{font-size:15px}
+  .tpill .t{font-size:17px}
+  .balance{grid-template-columns:1fr 1fr}
+  .balance .bcell.diff{grid-column:1/-1}
+  .mgrid{grid-template-columns:repeat(auto-fit,minmax(132px,1fr))}
+  .chartbox canvas{height:160px}
+}
+
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap topbar">
+    <div class="brand">
+      <div class="mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#bfe2ff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13 2 4.5 13.2H11l-1 8.8 8.5-11.2H12z"/>
+        </svg>
+      </div>
+      <div>
+        <h1>GRIDEX — محاكاة تشغيل المنظومة</h1>
+        <div class="sub">وحدة رئيسية + وحدتان فرعيتان · شمسي · شبكة · مولد</div>
+      </div>
+    </div>
+    <div class="clock">
+      <div class="tpill"><span class="t tnum" id="clock">09:00</span><span class="l">ساعة المحاكاة</span></div>
+      <div class="hbtn">
+        <button id="btnPlay" class="on">إيقاف مؤقت</button>
+        <button id="btnDemo">عرض تلقائي</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ===== controls ===== -->
+  <section class="controls" id="secCtrl">
+    <div class="sechead">
+      <h2>التحكم</h2>
+      <span class="hint">حرّكي أي قيمة وشوفي أثرها على القراءات فورًا</span>
+    </div>
+    <div class="ctrlgrid">
+
+      <div class="cbox">
+        <div class="ttl"><b>ساعة اليوم</b><span class="val tnum" id="vHour">09:00</span></div>
+        <input type="range" id="rHour" min="0" max="23.99" step="0.05" value="9">
+        <div class="ttl" style="margin:6px 0 0"><span style="font-size:10.5px">الإشعاع الشمسي يتبع الساعة تلقائيًا</span></div>
+      </div>
+
+      <div class="cbox">
+        <div class="ttl"><b>حمل بيت ١</b><span class="val tnum" id="vL1">1.9 kW</span></div>
+        <input type="range" id="rL1" min="0.3" max="2.6" step="0.1" value="1.9">
+        <div class="ttl" style="margin:6px 0 0"><b>حمل بيت ٢</b><span class="val tnum" id="vL2">1.5 kW</span></div>
+        <input type="range" id="rL2" min="0.3" max="2.6" step="0.1" value="1.5">
+      </div>
+
+      <div class="cbox">
+        <div class="ttl"><b>سرعة المحاكاة</b><span class="val" id="vSpeed">×60</span></div>
+        <div class="btnrow" id="speedRow">
+          <button data-sp="1">×1</button>
+          <button data-sp="60" class="on">×60</button>
+          <button data-sp="300">×300</button>
+        </div>
+        <div class="ttl" style="margin:8px 0 0"><b>حد التنبيه (فرق %)</b><span class="val tnum" id="vThr">8%</span></div>
+        <input type="range" id="rThr" min="3" max="25" step="1" value="8">
+      </div>
+
+      <div class="cbox">
+        <div class="ttl"><b>الشبكة</b><span class="val" id="vGrid">متصلة</span></div>
+        <div class="btnrow">
+          <button id="bGrid" class="warn">قطع الشبكة</button>
+          <button id="bBreaker">إعادة القاطع</button>
+        </div>
+        <div class="ttl" style="margin:8px 0 0"><b>المولد</b><span class="val" id="vGen">تلقائي</span></div>
+        <div class="btnrow" id="genRow">
+          <button data-g="auto" class="on">تلقائي</button>
+          <button data-g="on">تشغيل</button>
+          <button data-g="off">إيقاف</button>
+        </div>
+      </div>
+
+      <div class="cbox">
+        <div class="ttl"><b>مرحّل التحكم — القناة ١</b><span class="val" id="vS1">موصولة</span></div>
+        <div class="btnrow"><button id="bS1">فصل القناة</button></div>
+        <div class="ttl" style="margin:8px 0 0"><b>مرحّل التحكم — القناة ٢</b><span class="val" id="vS2">موصولة</span></div>
+        <div class="btnrow"><button id="bS2">فصل القناة</button></div>
+      </div>
+
+      <div class="cbox">
+        <div class="ttl"><b>السيناريوهات</b><span class="hint" style="font-size:10.5px">اضغطي للتجربة</span></div>
+        <div class="btnrow" style="flex-direction:column">
+          <button id="scTap">توصيل غير قانوني على الفرعية ١</button>
+          <button id="scTamper">تلاعب في عداد الفرعية ٢</button>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="scenrow" style="margin-top:9px">
+      <button data-sc="normal">حالة طبيعية<small>الكل متوازن</small></button>
+      <button data-sc="solar">الشمس طالعة<small>الفرعية ١ تتحول للشمسي</small></button>
+      <button data-sc="night">بالليل<small>رجوع للشبكة</small></button>
+      <button data-sc="outage">قطع الشبكة<small>المولد يبدأ تلقائيًا</small></button>
+      <button data-sc="overload">حمل زائد<small>قرب حد القاطع</small></button>
+      <button data-sc="clear">إلغاء الأعطال<small>مسح التوصيل والتلاعب</small></button>
+    </div>
+  </section>
+
+  <!-- ===== diagram ===== -->
+  <section id="secDiagram">
+    <div class="sechead">
+      <h2>المخطط الأحادي للمنظومة</h2>
+      <span class="hint">الأرقام داخل كل وحدة = قراءة وحدة القياس الخاصة بها · الخطوط المتحركة = مسار القدرة الحالي</span>
+    </div>
+    <div class="diagrambox"><svg id="dg" viewBox="0 0 980 640" role="img" aria-label="مخطط المنظومة"></svg></div>
+    <div class="scrollhint">اسحبي المخطط يمين وشمال عشان تشوفي باقي المنظومة</div>
+  </section>
+
+  <!-- ===== meters ===== -->
+  <section id="secMeters">
+    <div class="sechead">
+      <h2>قراءات وحدات القياس</h2>
+      <span class="hint">كل وحدة تقرأ عداداتها وتبعتها لمركز البيانات كل ٥ ثواني</span>
+    </div>
+    <div class="mgrid" id="mgrid"></div>
+
+    <div class="balance">
+      <div class="bcell"><div class="l">إجمالي الداخل (شبكة + شمسي + مولد)</div><div class="v tnum" id="bIn">0<span> W</span></div></div>
+      <div class="bcell"><div class="l">إجمالي الخارج (بيت ١ + بيت ٢)</div><div class="v tnum" id="bOut">0<span> W</span></div></div>
+      <div class="bcell diff" id="bDiffCell"><div class="l">الفرق (فقد)</div><div class="v tnum" id="bDiff">0<span> W</span></div></div>
+    </div>
+    <div class="bar2" id="bBar"></div>
+    <div class="status"><span class="dot" id="stDot"></span><span id="stText">القراءات متوازنة</span></div>
+
+    <table class="subtable" id="subTable">
+      <thead><tr><th>الوحدة</th><th>الداخل (W)</th><th>الخارج (W)</th><th>الفرق (W)</th><th>النسبة</th><th>الحالة</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <!-- ===== chart ===== -->
+  <section id="secChart">
+    <div class="sechead">
+      <h2>القراءة الرئيسية قصاد مجموع الفرعيات</h2>
+      <span class="hint">آخر ٤٠ دقيقة من زمن المحاكاة</span>
+    </div>
+    <div class="chartbox">
+      <div class="legend">
+        <span><i style="background:#4fb0ff"></i>إجمالي الداخل</span>
+        <span><i style="background:#ffd166"></i>إجمالي الخارج (مجموع الفرعيات)</span>
+        <span><i style="background:#ff5f6d"></i>الفقد فوق الحد</span>
+      </div>
+      <canvas id="chart"></canvas>
+    </div>
+  </section>
+
+  <!-- ===== alerts ===== -->
+  <section id="secAlert">
+    <div class="sechead"><h2>التنبيهات</h2><span class="hint">النظام يبلّغ بالفرق؛ تحديد السبب مسؤولية شركة التوزيع</span></div>
+    <div id="alertHost"></div>
+  </section>
+
+  <section id="secLog">
+    <div class="sechead"><h2>سجل الأحداث</h2></div>
+    <div class="card"><ul class="loglist" id="logList"></ul></div>
+  </section>
+
+  <!-- ===== explanation ===== -->
+  <section id="secExplain">
+    <div class="sechead">
+      <h2>شرح كل جزء ووظيفته</h2>
+      <span class="hint">اضغطي على أي بطاقة للتفصيل</span>
+    </div>
+    <div id="explainHost"></div>
+  </section>
+
+  <footer>
+    GRIDEX — محاكاة تعليمية للعرض. الأرقام محسوبة من نموذج حسابي مبسّط (قدرة المصادر، منحنى الحمل اليومي، فقد الكابل) وليست قياسًا ميدانيًا.<br>
+    التوصيلات مأخوذة من موديل المنظومة (v66): الفرعية ١ ← مصدر ١ شمسي ومصدر ٢ من قناة ١ في الوحدة الرئيسية · الفرعية ٢ ← مصدر ١ من قناة ٢ في الوحدة الرئيسية ومصدر ٢ مولد.
+  </footer>
+</div>
+
+<div id="cap"></div>
+<div id="fade"></div>
+
+<script>
+
+(function(){
+'use strict';
+const $=function(id){return document.getElementById(id);};
+const clamp=function(v,a,b){return v<a?a:(v>b?b:v);};
+const NF=new Intl.NumberFormat('en-US');
+
+/* =========================================================
+   الحالة
+   ========================================================= */
+const S={
+  t:9*3600, running:true, speed:60, thr:8,
+  peak1:1.9, peak2:1.5,
+  gridUp:true, breaker:true, overT:0,
+  genMode:'auto', genRunning:false, genStart:0,
+  ssr1:true, ssr2:true,
+  tap1:0, tamper2:1
+};
+const SUB={
+  s1:{name:'الفرعية ١', src:null, swAt:-1e9, inP:0, outP:0, need:0, deficit:0,
+      det:{over:0, under:0, open:null}},
+  s2:{name:'الفرعية ٢', src:null, swAt:-1e9, inP:0, outP:0, need:0, deficit:0,
+      det:{over:0, under:0, open:null}}
+};
+const P={gridIn:0, ch1:0, ch2:0, solarAvail:0, solarOut:0, genOut:0, curtailed:0,
+         sub1:0, sub2:0, l1:0, l2:0, totalIn:0, totalOut:0, loss:0, lossPct:0};
+const E={grid:0, solar:0, gen:0, sub1:0, sub2:0};
+const LOG=[]; const ALERTS=[]; const CHART=[]; let chartT=0;
+
+const SOLAR_KWP=4.8, DERATE=0.85, INV_MAX=5000, GEN_W=3000, BREAKER_W=20*220, VOLT=220;
+
+/* =========================================================
+   الفيزياء المبسّطة
+   ========================================================= */
+function irr(h){
+  if(h<6.1||h>18.2) return 0;
+  const x=(h-6.1)/12.1;
+  return Math.pow(Math.sin(Math.PI*x),1.15);
+}
+const DAYPTS=[[0,.42],[4,.33],[6,.38],[8,.58],[10,.62],[13,.56],[16,.66],[18,.82],[19.5,1],[21.5,1],[23,.7],[24,.42]];
+function dayFactor(h){
+  for(let i=0;i<DAYPTS.length-1;i++){
+    const a=DAYPTS[i], b=DAYPTS[i+1];
+    if(h>=a[0]&&h<=b[0]) return a[1]+(b[1]-a[1])*((h-a[0])/(b[0]-a[0]));
+  }
+  return .5;
+}
+function hhmm(sec){
+  const m=Math.floor(((sec%86400)+86400)%86400/60);
+  return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+}
+function addLog(txt,kind){
+  LOG.unshift({t:S.t, txt:txt, kind:kind||''});
+  if(LOG.length>60) LOG.pop();
+  if(typeof renderLog==='function') renderLog();
+}
+
+function step(dt){
+  if(!(dt>0)) return;
+  S.t+=dt;
+  const h=(S.t/3600)%24;
+
+  /* ---- المولد ---- */
+  if(S.genMode==='off'){
+    if(S.genRunning){ S.genRunning=false; S.genStart=0; addLog('المولد اتوقف (إيقاف يدوي)'); }
+  } else if(S.genMode==='on'){
+    if(!S.genRunning){
+      if(!S.genStart) S.genStart=S.t;
+      if(S.t-S.genStart>=6){ S.genRunning=true; addLog('المولد اشتغل يدويًا','good'); }
+    }
+  } else {
+    if(!S.gridUp){
+      if(!S.genRunning){
+        if(!S.genStart) S.genStart=S.t;
+        if(S.t-S.genStart>=6){ S.genRunning=true; addLog('المولد بدأ تلقائيًا بعد انقطاع الشبكة','good'); }
+      }
+    } else if(S.genRunning){
+      S.genRunning=false; S.genStart=0; addLog('المولد اتوقف — الشبكة رجعت');
+    }
+  }
+
+  /* ---- المصادر والأحمال ---- */
+  const ir=Math.max(0, irr(h)*(1+0.045*Math.sin(S.t/37)+0.03*Math.sin(S.t/9.3+1.1)));
+  P.solarAvail=Math.min(SOLAR_KWP*1000*DERATE, Math.min(INV_MAX, SOLAR_KWP*1000*DERATE*ir));
+  const r1=1+0.04*Math.sin(S.t/13+0.7)+0.028*Math.sin(S.t/4.7+2.1);
+  const r2=1+0.045*Math.sin(S.t/17+2.4)+0.03*Math.sin(S.t/6.1+0.3);
+  P.l1=Math.max(0,S.peak1*1000*dayFactor(h)*r1);
+  P.l2=Math.max(0,S.peak2*1000*dayFactor(h)*r2);
+
+  const need1=P.l1+S.tap1+(0.012*(P.l1+S.tap1)+5);
+  const need2=P.l2+(0.012*P.l2+5);
+  SUB.s1.need=need1; SUB.s2.need=need2;
+
+  /* ---- ATS: الفرعية ١ (١ شمسي / ٢ رئيسية) ---- */
+  const solarOk=P.solarAvail>150;
+  const main1Ok=S.gridUp&&S.breaker&&S.ssr1;
+  let w1;
+  if(solarOk&&P.solarAvail>=need1*0.95) w1='solar';
+  else if(main1Ok) w1='main';
+  else if(solarOk) w1='solar';
+  else w1=null;
+  if(w1!==SUB.s1.src && S.t-SUB.s1.swAt>=12){
+    SUB.s1.src=w1; SUB.s1.swAt=S.t;
+    addLog(w1?('الفرعية ١: تحويل إلى '+(w1==='solar'?'المصدر الشمسي':'الشبكة (الرئيسية)')):'الفرعية ١: لا يوجد مصدر متاح', w1?'good':'bad');
+  }
+
+  /* ---- ATS: الفرعية ٢ (١ رئيسية / ٢ مولد) ---- */
+  const main2Ok=S.gridUp&&S.breaker&&S.ssr2;
+  let w2;
+  if(main2Ok) w2='main';
+  else if(S.genRunning) w2='gen';
+  else w2=null;
+  if(w2!==SUB.s2.src && S.t-SUB.s2.swAt>=12){
+    SUB.s2.src=w2; SUB.s2.swAt=S.t;
+    addLog(w2?('الفرعية ٢: تحويل إلى '+(w2==='gen'?'المولد':'الشبكة (الرئيسية)')):'الفرعية ٢: لا يوجد مصدر متاح', w2?'good':'bad');
+  }
+
+  /* لو مفيش مصدر متاح، البيت مبياخدش كهرباء والعداد بيقرأ صفر */
+  P.sub1 = SUB.s1.src ? P.l1 : 0;
+  P.sub2 = SUB.s2.src ? P.l2*S.tamper2 : 0;
+
+  /* ---- القدرة المسلّمة فعليًا ---- */
+  P.solarOut = SUB.s1.src==='solar' ? Math.min(P.solarAvail,need1) : 0;
+  P.ch1      = SUB.s1.src==='main'  ? Math.min(need1,BREAKER_W) : 0;
+  P.genOut   = SUB.s2.src==='gen'   ? Math.min(need2,GEN_W)     : 0;
+  P.ch2      = SUB.s2.src==='main'  ? Math.min(need2,BREAKER_W) : 0;
+  P.curtailed=Math.max(0,P.solarAvail-P.solarOut);
+
+  SUB.s1.inP=P.solarOut+P.ch1; SUB.s1.outP=P.sub1;
+  SUB.s2.inP=P.genOut+P.ch2;   SUB.s2.outP=P.sub2;
+  SUB.s1.deficit=Math.max(0,need1-SUB.s1.inP);
+  SUB.s2.deficit=Math.max(0,need2-SUB.s2.inP);
+
+  const chSum=P.ch1+P.ch2;
+  P.gridIn = chSum>0 ? chSum/0.992+8 : 0;
+  P.totalIn = P.gridIn+P.solarOut+P.genOut;
+  P.totalOut= P.sub1+P.sub2;
+  P.loss    = Math.max(0,P.totalIn-P.totalOut);
+  P.lossPct = P.totalIn>120 ? P.loss/P.totalIn*100 : 0;
+
+  /* ---- حماية التحميل الزائد على القناتين ---- */
+  if(chSum>BREAKER_W*1.05){
+    S.overT+=dt;
+    if(S.overT>6&&S.breaker){ S.breaker=false; S.overT=0; addLog('القاطع فصل: تحميل زائد على القناتين — اضغطي «إعادة القاطع»','bad'); }
+  } else S.overT=Math.max(0,S.overT-dt);
+
+  /* ---- الطاقة المتراكمة (kWh) ---- */
+  const kh=dt/3600000;   /* Wh -> kWh */
+  E.grid+=P.gridIn*kh; E.solar+=P.solarOut*kh; E.gen+=P.genOut*kh;
+  E.sub1+=P.sub1*kh;   E.sub2+=P.sub2*kh;
+
+  /* ---- كشف الفقد ---- */
+  detect('s1',SUB.s1,dt);
+  detect('s2',SUB.s2,dt);
+
+  /* ---- عيّنات الرسم ---- */
+  chartT+=dt;
+  if(chartT>=20){
+    chartT=0;
+    CHART.push({t:S.t,inP:P.totalIn,outP:P.totalOut,pct:P.lossPct});
+    if(CHART.length>120) CHART.shift();
+  }
+}
+
+/* =========================================================
+   كشف الفقد
+   ========================================================= */
+function detect(key,sb,dt){
+  const inP=sb.inP, outP=sb.outP;
+  const loss=Math.max(0,inP-outP);
+  const pct=inP>250 ? loss/inP*100 : 0;
+  const d=sb.det;
+  if(inP>250&&pct>S.thr){ d.over+=dt; d.under=0; }
+  else { d.under+=dt; d.over=Math.max(0,d.over-dt*0.5); }
+
+  if(!d.open && d.over>=90){
+    d.open={key:key, name:sb.name, start:S.t, end:S.t, kwh:0, maxPct:pct, samples:[]};
+    addLog('تنبيه: فرق فوق الحد في '+sb.name,'bad');
+  }
+  if(d.open){
+    d.open.end=S.t;
+    d.open.kwh+=loss*dt/3600000;
+    d.open.maxPct=Math.max(d.open.maxPct,pct);
+    if(d.open.samples.length<600) d.open.samples.push({loss:loss,pct:pct,load:outP});
+    if(pct<=S.thr*0.6 && d.under>=45){
+      const a=d.open; d.open=null; d.over=0; d.under=0;
+      a.pattern=classify(a.samples);
+      a.meanLoss=a.kwh/Math.max(1,(a.end-a.start)/3600);
+      ALERTS.unshift(a);
+      if(ALERTS.length>12) ALERTS.pop();
+      addLog('تنبيه مسجّل: '+a.name+' — '+a.kwh.toFixed(2)+' kWh','bad');
+    }
+  }
+}
+function mean(a){ return a.length?a.reduce(function(x,y){return x+y;},0)/a.length:0; }
+function classify(smp){
+  if(smp.length<8) return {k:'short', t:'مدة قصيرة — النمط لم يتضح بعد.'};
+  const L=smp.map(function(s){return s.loss;});
+  const D=smp.map(function(s){return s.load;});
+  const mL=mean(L), mD=mean(D);
+  const sd=Math.sqrt(mean(L.map(function(v){return (v-mL)*(v-mL);})));
+  const cv=mL>1?sd/mL:1;
+  const sD=Math.sqrt(mean(D.map(function(v){return (v-mD)*(v-mD);})));
+  let c=0;
+  if(sD>1&&sd>1){
+    let num=0;
+    for(let i=0;i<L.length;i++) num+=(D[i]-mD)*(L[i]-mL);
+    c=num/(L.length*sD*sd);
+  }
+  if(c>0.6&&cv<0.42)
+    return {k:'tamper', t:'الفقد نسبة شبه ثابتة من الحمل ('+(mL/Math.max(1,mD)*100).toFixed(0)+'% من قراءة البيت) وبيزيد مع زيادة الحمل — نمط يشير إلى تلاعب في العداد.'};
+  if(c<0.45)
+    return {k:'tap', t:'الفقد قدرة شبه ثابتة ('+Math.round(mL)+' W) لا تتبع تغيّر الحمل — نمط يشير إلى حمل غير مقيس على الخط (توصيل غير قانوني محتمل).'};
+  return {k:'mixed', t:'فقد متغيّر مع الحمل — يُرجَّح فقد فني في الكابل أو وصلة.'};
+}
+
+/* =========================================================
+   المخطط الأحادي
+   ========================================================= */
+const DG_NODES=[
+  {id:'solar',x:786,y:44,w:170,h:112},
+  {id:'grid', x:786,y:214,w:170,h:100},
+  {id:'gen',  x:786,y:390,w:170,h:100},
+  {id:'main', x:490,y:150,w:240,h:390},
+  {id:'sub1', x:240,y:110,w:210,h:220},
+  {id:'sub2', x:240,y:360,w:210,h:220},
+  {id:'h1',   x:50, y:170,w:150,h:170},
+  {id:'h2',   x:50, y:380,w:150,h:170}
+];
+const DG_WIRES=[
+  {id:'w-grid',  d:'M786,264 H730',                 c:'#ffb347'},
+  {id:'w-solar', d:'M786,100 H470 V170 H450',       c:'#ffd166'},
+  {id:'w-gen',   d:'M786,440 H760 V600 H470 V520 H450', c:'#3fdfc4'},
+  {id:'w-ch1',   d:'M490,280 H450',                 c:'#4fb0ff'},
+  {id:'w-ch2',   d:'M490,420 H450',                 c:'#4fb0ff'},
+  {id:'w-load1', d:'M240,225 H200',                 c:'#8fb8ff'},
+  {id:'w-load2', d:'M240,470 H200',                 c:'#8fb8ff'}
+];
+
+function buildDiagram(){
+  const svg=$('dg');
+  let s='';
+  /* الأسلاك */
+  DG_WIRES.forEach(function(w){
+    s+='<path id="'+w.id+'" class="wire" d="'+w.d+'" stroke="#2a3d52" style="--c:'+w.c+'"/>';
+  });
+  function box(n, extra){
+    return '<rect class="box" x="'+n.x+'" y="'+n.y+'" width="'+n.w+'" height="'+n.h+'" rx="14"/>'+extra;
+  }
+  function port(x,y,on){
+    return '<circle class="port'+(on?' on':'')+'" id="p-'+x+'-'+y+'" cx="'+x+'" cy="'+y+'" r="5"/>';
+  }
+
+  /* المصادر */
+  s+='<g class="node" id="n-solar">'+box(DG_NODES[0],
+      '<text class="t1" x="944" y="74" text-anchor="start">النظام الشمسي</text>'
+     +'<text class="t2" x="944" y="90" text-anchor="start">Solar · 4.8 kWp</text>'
+     +'<text class="val" x="944" y="122" text-anchor="start" id="v-solar">0 W</text>'
+     +'<text class="t2" x="944" y="138" text-anchor="start" id="l-solar">خرج العاكس</text>'
+     +'<circle cx="800" cy="66" r="4" fill="#ffd166" id="d-solar"/>')+'</g>';
+
+  s+='<g class="node" id="n-grid">'+box(DG_NODES[1],
+      '<text class="t1" x="944" y="242" text-anchor="start">الشبكة</text>'
+     +'<text class="t2" x="944" y="258" text-anchor="start">Grid · 220V</text>'
+     +'<text class="val" x="944" y="288" text-anchor="start" id="v-grid">0 W</text>'
+     +'<text class="t2" x="944" y="304" text-anchor="start" id="l-grid">متصلة</text>'
+     +'<circle cx="800" cy="236" r="4" fill="#ffb347" id="d-grid"/>')+'</g>';
+
+  s+='<g class="node" id="n-gen">'+box(DG_NODES[2],
+      '<text class="t1" x="944" y="418" text-anchor="start">المولد</text>'
+     +'<text class="t2" x="944" y="434" text-anchor="start">Generator · 3 kW</text>'
+     +'<text class="val" x="944" y="464" text-anchor="start" id="v-gen">0 W</text>'
+     +'<text class="t2" x="944" y="480" text-anchor="start" id="l-gen">متوقف</text>'
+     +'<circle cx="800" cy="412" r="4" fill="#3fdfc4" id="d-gen"/>')+'</g>';
+
+  /* الوحدة الرئيسية */
+  let m='<text class="t1" x="716" y="180" text-anchor="start">الوحدة الرئيسية</text>'
+      +'<text class="t2" x="716" y="197" text-anchor="start">Main Unit</text>';
+  m+='<rect class="chip" x="500" y="208" width="220" height="32" rx="8"/>'
+    +'<text class="chipt" x="610" y="229" text-anchor="middle">قاطع ٢٠A · بلوكات توزيع UKK</text>';
+  m+='<rect class="chip" x="500" y="256" width="220" height="44" rx="8"/>'
+    +'<text class="chipt" x="610" y="274" text-anchor="middle">قناة ١ · وحدة قياس + مرحّل تحكم</text>'
+    +'<text class="val" x="610" y="292" text-anchor="middle" id="v-ch1" style="font-size:12.5px">0 W</text>';
+  m+='<rect class="chip" x="500" y="312" width="220" height="96" rx="8"/>'
+    +'<text class="chipt" x="610" y="330" text-anchor="middle">وحدة التحكم والتغذية</text>';
+  [['وحدة تحكم','ESP32',505],['تغذية 5V','AC-DC',578],['بطارية','شحن + Boost',651]].forEach(function(c){
+    m+='<rect class="chip" x="'+c[2]+'" y="340" width="70" height="52" rx="7" fill="rgba(79,176,255,.08)"/>'
+      +'<text class="chipt" x="'+(c[2]+35)+'" y="358" text-anchor="middle" style="font-size:9px">'+c[0]+'</text>'
+      +'<text class="chipt" x="'+(c[2]+35)+'" y="372" text-anchor="middle" style="font-size:8.5px;fill:#7d94ab">'+c[1]+'</text>'
+      +'<text class="chipt" x="'+(c[2]+35)+'" y="386" text-anchor="middle" style="font-size:8.5px" id="v-ctl-'+c[2]+'">—</text>';
+  });
+  m+='<rect class="chip" x="500" y="418" width="220" height="44" rx="8"/>'
+    +'<text class="chipt" x="610" y="436" text-anchor="middle">قناة ٢ · وحدة قياس + مرحّل تحكم</text>'
+    +'<text class="val" x="610" y="454" text-anchor="middle" id="v-ch2" style="font-size:12.5px">0 W</text>';
+  m+='<text class="t2" x="716" y="490" text-anchor="start" id="v-main-io">داخل — · خارج —</text>'
+    +'<text class="t2" x="716" y="510" text-anchor="start" id="v-main-limit">حد القاطع 4.4 kW</text>';
+  s+='<g class="node" id="n-main">'+box(DG_NODES[3],m)+'</g>';
+
+  /* الوحدات الفرعية */
+  function subNode(n,id,idx){
+    const x=n.x, y=n.y;
+    let t='<text class="t1" x="'+(x+n.w-6)+'" y="'+(y+28)+'" text-anchor="start">'+n.title+'</text>'
+        +'<text class="t2" x="'+(x+n.w-6)+'" y="'+(y+44)+'" text-anchor="start">'+n.sub+'</text>';
+    t+='<rect class="ats" x="'+(x+60)+'" y="'+(y+54)+'" width="140" height="20" rx="6"/>'
+      +'<text id="v-ats'+idx+'" x="'+(x+130)+'" y="'+(y+68)+'" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#ffd79a;font-family:inherit">المصدر النشط: —</text>';
+    t+='<rect class="ats" x="'+(x+90)+'" y="'+(y+86)+'" width="74" height="64" rx="8"/>'
+      +'<text x="'+(x+127)+'" y="'+(y+112)+'" text-anchor="middle" style="font-size:11px;font-weight:700;fill:#ffd79a;font-family:inherit">ATS</text>'
+      +'<text x="'+(x+127)+'" y="'+(y+128)+'" text-anchor="middle" style="font-size:8.5px;fill:#c9a878;font-family:inherit">تحويل آلي</text>';
+    t+='<rect class="chip" x="'+(x+10)+'" y="'+(y+86)+'" width="66" height="64" rx="8"/>'
+      +'<text class="chipt" x="'+(x+43)+'" y="'+(y+104)+'" text-anchor="middle" style="font-size:9px">قياس + مرحّل</text>'
+      +'<text class="val" x="'+(x+43)+'" y="'+(y+126)+'" text-anchor="middle" id="v-sub'+idx+'" style="font-size:11.5px">0 W</text>'
+      +'<text class="chipt" x="'+(x+43)+'" y="'+(y+141)+'" text-anchor="middle" style="font-size:8px">قراءة البيت</text>';
+    t+='<text class="t2" x="'+(x+n.w-8)+'" y="'+(y+n.h-10)+'" text-anchor="start" id="v-subio'+idx+'" style="font-size:9.5px">داخل — · فقد —</text>';
+    return '<g class="node" id="n-'+id+'">'+box(n,t)+'</g>';
+  }
+  DG_NODES[4].title='الفرعية ١'; DG_NODES[4].sub='Sub 1';
+  DG_NODES[5].title='الفرعية ٢'; DG_NODES[5].sub='Sub 2';
+  s+=subNode(DG_NODES[4],'sub1',1);
+  s+=subNode(DG_NODES[5],'sub2',2);
+
+  /* البيوت */
+  function house(n,id,idx){
+    const x=n.x,y=n.y;
+    let t='<path d="M'+(x+26)+','+(y+58)+' L'+(x+58)+','+(y+30)+' L'+(x+90)+','+(y+58)+' Z" fill="rgba(79,176,255,.18)" stroke="rgba(140,190,255,.45)" stroke-width="1.2"/>'
+      +'<rect x="'+(x+34)+'" y="'+(y+58)+'" width="48" height="34" fill="rgba(79,176,255,.10)" stroke="rgba(140,190,255,.35)" stroke-width="1.2"/>';
+    t+='<text class="t1" x="'+(x+n.w-6)+'" y="'+(y+28)+'" text-anchor="start">'+n.title+'</text>'
+      +'<text class="t2" x="'+(x+n.w-6)+'" y="'+(y+44)+'" text-anchor="start">'+n.sub+'</text>'
+      +'<text class="val" x="'+(x+n.w-6)+'" y="'+(y+112)+'" text-anchor="start" id="v-house'+idx+'" style="font-size:14px">0 W</text>'
+      +'<text class="t2" x="'+(x+n.w-6)+'" y="'+(y+128)+'" text-anchor="start">الاستهلاك</text>'
+      +'<text class="t2" x="'+(x+n.w-6)+'" y="'+(y+150)+'" text-anchor="start" id="v-housep'+idx+'">—</text>';
+    return '<g class="node" id="n-'+id+'">'+box(n,t)+'</g>';
+  }
+  DG_NODES[6].title='بيت ١'; DG_NODES[6].sub='House 1';
+  DG_NODES[7].title='بيت ٢'; DG_NODES[7].sub='House 2';
+  s+=house(DG_NODES[6],'h1',1);
+  s+=house(DG_NODES[7],'h2',2);
+
+  /* شارات القياس على الخطوط الطويلة */
+  function badge(id,cx,cy,label){
+    return '<g class="mbadge"><rect x="'+(cx-48)+'" y="'+(cy-17)+'" width="96" height="34" rx="8"/>'
+      +'<text x="'+cx+'" y="'+(cy-4)+'" text-anchor="middle" class="s">'+label+'</text>'
+      +'<text x="'+cx+'" y="'+(cy+12)+'" text-anchor="middle" id="'+id+'">0 W</text></g>';
+  }
+  s+=badge('v-b-solar',618,100,'خرج الشمسي');
+  s+=badge('v-b-gen',612,560,'خرج المولد');
+
+  /* الأبواب */
+  s+=port(786,100)+port(786,264)+port(786,440)+port(730,264)+port(490,280)+port(490,420)
+    +port(450,170)+port(450,280)+port(450,420)+port(450,520)+port(240,225)+port(240,470)
+    +port(200,225)+port(200,470);
+  /* أرقام المصادر */
+  [['١',466,174],['٢',466,284],['١',466,424],['٢',466,524]].forEach(function(p){
+    s+='<circle cx="'+p[1]+'" cy="'+(p[2]-4)+'" r="7" fill="rgba(255,179,71,.16)" stroke="rgba(255,179,71,.5)"/>'
+      +'<text x="'+p[1]+'" y="'+p[2]+'" text-anchor="middle" style="font-size:8.5px;fill:#ffd79a;font-family:inherit">'+p[0]+'</text>';
+  });
+  svg.innerHTML=s;
+}
+
+/* =========================================================
+   بطاقات القياس
+   ========================================================= */
+const METERS=[
+  {id:'grid', n:'دخل الشبكة',   s:'الوحدة الرئيسية', k:'k1'},
+  {id:'ch1',  n:'القناة ١',      s:'→ الفرعية ١',     k:'k2'},
+  {id:'ch2',  n:'القناة ٢',      s:'→ الفرعية ٢',     k:'k2'},
+  {id:'solar',n:'خرج الشمسي',    s:'العاكس',          k:'k3'},
+  {id:'gen',  n:'خرج المولد',    s:'المولد',          k:'k4'},
+  {id:'sub1', n:'عداد الفرعية ١', s:'بيت ١',          k:'k2'},
+  {id:'sub2', n:'عداد الفرعية ٢', s:'بيت ٢',          k:'k2'}
+];
+function buildMeters(){
+  let h='';
+  METERS.forEach(function(m){
+    h+='<div class="mcard '+m.k+'" id="mc-'+m.id+'">'
+      +'<div class="mn"><span>'+m.n+'</span><i>'+m.s+'</i></div>'
+      +'<div class="mv tnum"><b id="mw-'+m.id+'">0</b><span>W</span></div>'
+      +'<div class="ms tnum" id="ms-'+m.id+'">0.0 A · 0.000 kWh</div>'
+      +'<div class="bar"><i id="mb-'+m.id+'"></i></div></div>';
+  });
+  $('mgrid').innerHTML=h;
+}
+
+/* =========================================================
+   الرسم البياني
+   ========================================================= */
+function drawChart(){
+  const cv=$('chart');
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const w=cv.clientWidth, h=cv.clientHeight;
+  if(!w||!h) return;
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){
+    cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
+  }
+  const g=cv.getContext('2d');
+  g.setTransform(dpr,0,0,dpr,0,0);
+  g.direction='ltr';
+  g.clearRect(0,0,w,h);
+  const padL=44,padR=8,padT=8,padB=20;
+  const iw=w-padL-padR, ih=h-padT-padB;
+  const maxW=Math.max(1200, Math.max.apply(null,CHART.map(function(p){return Math.max(p.inP,p.outP);}).concat([1200]))*1.15);
+  const n=Math.max(CHART.length,2);
+
+  g.strokeStyle='rgba(120,180,255,.10)'; g.lineWidth=1;
+  g.font='10px system-ui'; g.fillStyle='#6b829b'; g.textAlign='left';
+  for(let i=0;i<=4;i++){
+    const y=padT+ih*i/4;
+    g.beginPath(); g.moveTo(padL,y); g.lineTo(w-padR,y); g.stroke();
+    g.fillText((maxW*(1-i/4)/1000).toFixed(1)+' kW',2,y+3);
+  }
+  if(CHART.length<2) return;
+  const X=function(i){ return padL+iw*(i/(n-1)); };
+  const Y=function(v){ return padT+ih*(1-v/maxW); };
+
+  /* الفقد فوق الحد */
+  g.fillStyle='rgba(255,95,109,.16)';
+  for(let i=1;i<CHART.length;i++){
+    const a=CHART[i-1],b=CHART[i];
+    if(b.pct>S.thr){
+      g.beginPath();
+      g.moveTo(X(i-1),Y(a.inP)); g.lineTo(X(i),Y(b.inP));
+      g.lineTo(X(i),Y(b.outP)); g.lineTo(X(i-1),Y(a.outP)); g.closePath(); g.fill();
+    }
+  }
+  /* الخطوط */
+  function line(key,color){
+    g.beginPath(); g.strokeStyle=color; g.lineWidth=2.2; g.lineJoin='round';
+    CHART.forEach(function(p,i){ const x=X(i),y=Y(p[key]); i?g.lineTo(x,y):g.moveTo(x,y); });
+    g.stroke();
+  }
+  line('outP','#ffd166');
+  line('inP','#4fb0ff');
+}
+
+/* =========================================================
+   التنبيهات والسجل
+   ========================================================= */
+function renderAlerts(){
+  const openA=SUB.s1.det.open||SUB.s2.det.open;
+  const host=$('alertHost');
+  if(openA){
+    const el=(SUB.s1.det.open?SUB.s1:SUB.s2).det.open;
+    host.innerHTML='<div class="alertbox">'
+      +'<h3><span class="dot bad"></span>تنبيه فقد — '+el.name+'</h3>'
+      +'<div class="meta">'
+      +'<div><div class="l">الوحدة</div><div class="v">'+el.name+'</div></div>'
+      +'<div><div class="l">من</div><div class="v tnum">'+hhmm(el.start)+'</div></div>'
+      +'<div><div class="l">إلى</div><div class="v tnum">'+hhmm(el.end)+'</div></div>'
+      +'<div><div class="l">المقدار</div><div class="v tnum">'+el.kwh.toFixed(3)+' kWh</div></div>'
+      +'<div><div class="l">المدة</div><div class="v tnum">'+Math.max(1,Math.round((el.end-el.start)/60))+' د</div></div>'
+      +'<div><div class="l">أقصى نسبة</div><div class="v tnum">'+el.maxPct.toFixed(1)+'%</div></div>'
+      +'</div>'
+      +'<div class="why">'+(el.samples.length>10?'<b>النمط المرجّح:</b> '+classify(el.samples).t:'التنبيه مفتوح — النظام بيراقب الفرق لحد ما يرجع تحت الحد.')+'</div></div>';
+    return;
+  }
+  if(ALERTS.length){
+    const a=ALERTS[0];
+    host.innerHTML='<div class="alertbox">'
+      +'<h3><span class="dot bad"></span>تنبيه مسجّل — '+a.name+'</h3>'
+      +'<div class="meta">'
+      +'<div><div class="l">الوحدة</div><div class="v">'+a.name+'</div></div>'
+      +'<div><div class="l">من</div><div class="v tnum">'+hhmm(a.start)+'</div></div>'
+      +'<div><div class="l">إلى</div><div class="v tnum">'+hhmm(a.end)+'</div></div>'
+      +'<div><div class="l">المقدار</div><div class="v tnum">'+a.kwh.toFixed(3)+' kWh</div></div>'
+      +'<div><div class="l">المدة</div><div class="v tnum">'+Math.max(1,Math.round((a.end-a.start)/60))+' د</div></div>'
+      +'<div><div class="l">أقصى نسبة</div><div class="v tnum">'+a.maxPct.toFixed(1)+'%</div></div>'
+      +'</div>'
+      +'<div class="why"><b>النمط:</b> '+a.pattern.t+'</div></div>';
+    return;
+  }
+  host.innerHTML='<div class="alertbox ok"><h3><span class="dot"></span>مفيش فقد فوق الحد</h3>'
+    +'<div class="why" style="color:#b6f0da">الفرق بين الداخل والخارج في حدود فقد الكابل الطبيعي ('+P.lossPct.toFixed(1)+'%).</div></div>';
+}
+function renderLog(){
+  const ul=$('logList');
+  if(!ul) return;
+  ul.innerHTML=LOG.slice(0,14).map(function(l){
+    return '<li class="'+l.kind+'"><span class="t tnum">'+hhmm(l.t)+'</span><span class="x">'+l.txt+'</span></li>';
+  }).join('')||'<li><span class="x" style="color:#6b829b">لسه مفيش أحداث.</span></li>';
+}
+
+/* =========================================================
+   الرسم الكامل
+   ========================================================= */
+function fmtW(v){ return NF.format(Math.round(v)); }
+function iso(s){ return '\u2066'+s+'\u2069'; }
+function isoW(v){ return iso(fmtW(v)+' W'); }
+function render(){
+  const h=(S.t/3600)%24;
+  $('clock').textContent=hhmm(S.t);
+  $('vHour').textContent=hhmm(S.t);
+
+  /* ---- المخطط ---- */
+  const setT=function(id,txt){ const e=$(id); if(e) e.textContent=txt; };
+  setT('v-solar',isoW(P.solarOut)); setT('v-grid',isoW(P.gridIn)); setT('v-gen',isoW(P.genOut));
+  setT('v-b-solar',isoW(P.solarOut)); setT('v-b-gen',isoW(P.genOut));
+  setT('v-ch1',isoW(P.ch1)); setT('v-ch2',isoW(P.ch2));
+  setT('l-grid',S.gridUp?(S.breaker?'متصلة':'القاطع مفصول'):'مقطوعة');
+  setT('l-gen',S.genRunning?'شغال':(S.genMode==='off'?'متوقف':'مستعد'));
+  setT('l-solar',P.curtailed>60?('مقلَّم '+isoW(P.curtailed)):'خرج العاكس');
+  setT('v-main-io','داخل '+isoW(P.gridIn)+' · خارج '+isoW(P.ch1+P.ch2));
+  setT('v-main-limit','حد القاطع 4.4 kW · الحمل '+Math.round((P.ch1+P.ch2)/BREAKER_W*100)+'%');
+  setT('v-ctl-505',S.breaker?'شغال':'فصل');
+  setT('v-ctl-578',(P.ch1+P.ch2)>0?'شغالة':'خارج الخدمة');
+  setT('v-ctl-651','مشحونة');
+
+  const ats1=SUB.s1.src==='solar'?'الشمسي':(SUB.s1.src==='main'?'الرئيسية':'لا يوجد');
+  const ats2=SUB.s2.src==='gen'?'المولد':(SUB.s2.src==='main'?'الرئيسية':'لا يوجد');
+  setT('v-ats1','المصدر النشط: '+ats1); setT('v-ats2','المصدر النشط: '+ats2);
+  setT('v-sub1',isoW(SUB.s1.outP)); setT('v-sub2',isoW(SUB.s2.outP));
+
+  function lossLine(sb){
+    const l=Math.max(0,sb.inP-sb.outP);
+    const pc=sb.inP>250?l/sb.inP*100:0;
+    if(sb.inP<50) return 'لا يوجد مصدر';
+    return 'داخل '+isoW(sb.inP)+' · فقد '+isoW(l)+' ('+pc.toFixed(1)+'%)';
+  }
+  setT('v-subio1',lossLine(SUB.s1));
+  setT('v-subio2',lossLine(SUB.s2));
+  setT('v-house1',isoW(SUB.s1.src?P.l1:0)); setT('v-house2',isoW(SUB.s2.src?P.l2:0));
+  setT('v-housep1',SUB.s1.src?'عداد الفرعية ١':'انقطاع — مفيش مصدر');
+  setT('v-housep2',SUB.s2.src?'عداد الفرعية ٢':'انقطاع — مفيش مصدر');
+
+  /* التركيز على جزء معيّن (للفيديو) */
+  const F=S.focus||null;
+  DG_NODES.forEach(function(n){
+    const el=$('n-'+n.id);
+    if(el) el.setAttribute('opacity',(!F||F.nodes.indexOf(n.id)>=0)?1:0.2);
+  });
+  /* الأسلاك */
+  const live={ 'w-grid':P.gridIn>30, 'w-solar':P.solarOut>30, 'w-gen':P.genOut>30,
+               'w-ch1':P.ch1>30, 'w-ch2':P.ch2>30, 'w-load1':P.sub1>30, 'w-load2':P.sub2>30 };
+  DG_WIRES.forEach(function(w){
+    const el=$(w.id); if(!el) return;
+    const on=live[w.id];
+    el.setAttribute('stroke', on? w.c : '#243447');
+    const dim = F && F.wires.indexOf(w.id)<0;
+    el.setAttribute('opacity', on?(dim?0.2:1):(dim?0.12:0.55));
+    el.setAttribute('stroke-width', on?3.4:2.4);
+    if(on){ el.classList.add('live'); } else { el.classList.remove('live'); }
+  });
+
+  /* ---- بطاقات القياس ---- */
+  const MV={grid:P.gridIn,ch1:P.ch1,ch2:P.ch2,solar:P.solarOut,gen:P.genOut,sub1:P.sub1,sub2:P.sub2};
+  const ME={grid:E.grid,ch1:E.grid,ch2:E.grid,solar:E.solar,gen:E.gen,sub1:E.sub1,sub2:E.sub2};
+  const MX=Math.max(BREAKER_W, Math.max(P.solarAvail,1));
+  METERS.forEach(function(m){
+    const w=MV[m.id]||0;
+    const el=$('mw-'+m.id); if(!el) return;
+    el.textContent=fmtW(w);
+    $('ms-'+m.id).textContent=(w/VOLT).toFixed(1)+' A · '+(ME[m.id]||0).toFixed(3)+' kWh';
+    $('mb-'+m.id).style.width=Math.min(100,(w/MX)*100)+'%';
+    $('mc-'+m.id).classList.toggle('off',w<5);
+  });
+
+  /* ---- الميزان ---- */
+  $('bIn').innerHTML=fmtW(P.totalIn)+'<span> W</span>';
+  $('bOut').innerHTML=fmtW(P.totalOut)+'<span> W</span>';
+  $('bDiff').innerHTML=fmtW(P.loss)+'<span> W · '+P.lossPct.toFixed(1)+'%</span>';
+  const bad=P.lossPct>S.thr&&P.totalIn>250;
+  $('bDiffCell').classList.toggle('bad',bad);
+  const bar=$('bBar');
+  bar.innerHTML='<i style="width:'+(P.totalIn>0?(P.totalOut/P.totalIn*100):0)+'%;background:#ffd166"></i>'
+    +'<i style="width:'+(P.totalIn>0?(P.loss/P.totalIn*100):0)+'%;background:'+(bad?'#ff5f6d':'#3fdfc4')+'"></i>';
+  $('stDot').classList.toggle('bad',bad);
+  $('stText').textContent=bad?('فرق فوق الحد في '+(SUB.s1.det.open?'الفرعية ١':(SUB.s2.det.open?'الفرعية ٢':''))+' — جاري التتبع')
+    :(P.totalIn<200?'المنظومة واقفة (لا يوجد مصدر)':'القراءات متوازنة — الفرق في حدود فقد الكابل');
+
+  /* جدول الوحدات */
+  const rows=[['الفرعية ١',SUB.s1],['الفرعية ٢',SUB.s2]];
+  const tb=$('subTable').querySelector('tbody');
+  tb.innerHTML=rows.map(function(r){
+    const inP=r[1].inP, outP=r[1].outP;
+    const loss=Math.max(0,inP-outP);
+    const pct=inP>250?loss/inP*100:0;
+    const bad2=pct>S.thr&&inP>250;
+    return '<tr class="'+(bad2?'bad':'')+'"><td>'+r[0]+'</td><td class="n">'+fmtW(inP)+'</td><td class="n">'+fmtW(outP)
+      +'</td><td class="n">'+fmtW(loss)+'</td><td class="n">'+pct.toFixed(1)+'%</td><td>'+(bad2?'فوق الحد':'طبيعي')+'</td></tr>';
+  }).join('');
+
+  drawChart();
+  renderAlerts();
+  renderLog();
+}
+
+/* =========================================================
+   شرح المكونات
+   ========================================================= */
+const EXPLAIN=[
+ {g:'المصادر', items:[
+  {t:'الألواح الشمسية', en:'PV Modules', w:'تحوّل ضوء الشمس لتيار مستمر (DC). خرجها مش ثابت: بيزيد مع الإشعاع، وبيقل مع ارتفاع حرارة الخلية، وجهدها بيتحرك مع الحمل — وده سبب الحاجة لمتتبّع نقطة القدرة العظمى.', l:'على راك مائل ٣٠° في حوش الشمسي.', s:'خرج الألواح يتبع ساعة اليوم من ٦ الصبح لـ ٦ المغرب. حرّكي الساعة وشوفي الخرج.'},
+  {t:'صندوق التجميع', en:'Combiner Box', w:'يجمع سلاسل الألواح في خط واحد ناحية العاكس، وفيه فواصم لكل سلسلة ومانعة صواعق ومفتاح فصل DC.', l:'في حوش الشمسي قبل العاكس.', s:'ثابت في المحاكاة (مش بيتغير).'},
+  {t:'العاكس', en:'Inverter', w:'يحوّل DC لـ AC 220V/50Hz، وفيه MPPT بيخلّي الألواح تشتغل عند أعلى نقطة قدرة. لو الحمل أقل من خرج الألواح بيفضل يقلّل خرجه (curtailment) لأن التصميم مش بيصدّر للشبكة.', l:'في حوش الشمسي.', s:'أقصى خرج 4.08 kW. لو الخرج أكبر من الحمل بتشوفي «مقلَّم» في كارت الشمسي.'},
+  {t:'وحدة توزيع الشمسي', en:'Distribution Unit', w:'تحمي وتوزّع خرج العاكس (قاطع وحماية) قبل ما يدخل الفرعية ١ كمصدر ١.', l:'آخر نقطة في حوش الشمسي.', s:'لو خرجها اتقطع، الفرعية ١ بتحوّل للشبكة.'},
+  {t:'الشبكة', en:'Grid', w:'المصدر الأساسي: 220V أحادي الطور. ممكن تقع، وممكن القاطع يفصل.', l:'عن طريق عمود وكابل الدخل للوحدة الرئيسية.', s:'زرار «قطع الشبكة» بيوقفها فورًا.'},
+  {t:'المولد', en:'Generator', w:'مصدر احتياطي 3 kW. له زمن بدء وقدرة محدودة، فبيتحمّل الأحمال الأساسية بس.', l:'متوصل بمصدر ٢ في الفرعية ٢.', s:'بيبدأ تلقائيًا بعد ٦ ثواني من انقطاع الشبكة في الوضع «تلقائي».'}
+ ]},
+ {g:'الوحدة الرئيسية', items:[
+  {t:'القاطع الثنائي ٢٠A', en:'Double Pole Breaker', w:'حماية دخل الوحدة، بيفصل القطبين L و N مع بعض. 20A × 220V ≈ 4.4 kW سقف قدرة المنظومة.', l:'أول مكوّن بعد كابل الدخل.', s:'لو الحمل عدّى 105% من الحد لمدة ٦ ثواني القاطع بيفصل — بترجعي بـ «إعادة القاطع».'},
+  {t:'بلوكات التوزيع', en:'Distribution Blocks UKK-80A', w:'توزّع دخل القاطع على قناتين بتوصيلات نظيفة ومحكمة، بدل ما أكتر من سلك يتجمع على طرف واحد.', l:'بعد القاطع.', s:'—'},
+  {t:'وحدة قياس الطاقة', en:'Energy Meter', w:'تقيس الجهد والتيار والقدرة ومعامل القدرة والطاقة المتراكمة (kWh). منها بتيجي أرقام المقارنة اللي عليها كل النظام: واحدة على الدخل وواحدة على كل قناة.', l:'واحدة عند الدخل وواحدة على كل قناة خرج.', s:'كروت «قراءات وحدات القياس» بتقرأ منها.', note:'المكوّن في الموديل: PZEM-004T — النوع النهائي لسه بيتحدد.'},
+  {t:'كلامب التيار', en:'CT Clamp', w:'يقيس التيار من غير قطع الكابل، وبيغذي وحدة القياس.', l:'حول كل خط بتيار.', s:'—'},
+  {t:'مرحّل التحكم', en:'Control Relay', w:'مفتاح إلكتروني بدون أجزاء متحركة، يقدر يفتح ويقفل القناة عن بعد: فصل حمل، حماية، أو أمر من التطبيق.', l:'على كل قناة خرج.', s:'زرار «فصل القناة ١/٢» — لو قناة ١ اتفصلت، الفرعية ١ بتحوّل للشمسي.', note:'المكوّن في الموديل: SSR-40DA.'},
+  {t:'وحدة التحكم', en:'ESP32', w:'تقرأ وحدات القياس، تنفّذ قرار الفصل، وتبعت القراءات والوقت لمركز البيانات.', l:'لوحة التحكم جوه الوحدة.', s:'لو القاطع فصل، بتفضل شغالة على البطارية.'},
+  {t:'تغذية ٥V', en:'AC-DC Power Module', w:'تحوّل 220V لـ 5V علشان تغذي لوحة التحكم من غير محوّل خارجي.', l:'جنب لوحة التحكم.', s:'—'},
+  {t:'بطارية وشاحن', en:'18650 + TP4056', w:'تخلّي الوحدة تكمل قراءة وبث لو الشبكة قطعت، ومعاها حماية شحن وتفريغ.', l:'على لوحة القدرة.', s:'—'},
+  {t:'محوّل رفع', en:'Boost 5V', w:'يرفع جهد البطارية (3.7V) لـ 5V ثابتة لوحدة التحكم.', l:'على لوحة القدرة.', s:'—'},
+  {t:'أطراف ومجاري أسلاك', en:'Terminals · Ducts · Glands', w:'تنظيم التوصيلات جوه اللوحة، وإدخال الكابلات بحشوات تمنع التراب والرطوبة، وتثبيت المكوّنات على قضبان DIN.', l:'جسم الوحدة.', s:'—'}
+ ]},
+ {g:'الوحدات الفرعية', items:[
+  {t:'قواطع المصادر', en:'Source Breakers S1 / S2', w:'تحمي كل مصدر داخل الفرعية قبل لوحة التحويل، فأي عطل في مصدر يتعزل من غير ما يأثر على التاني.', l:'مدخل كل مصدر.', s:'—'},
+  {t:'لوحة التحويل الآلي', en:'ATS Board', w:'تختار المصدر اللي يغذي البيت. بتشتغل break-before-make (تفصل قبل ما توصل) فمفيش لحظة يلتقي فيها مصدرين، ومعاها تأخير ١٢ ثانية يمنع التبديل المتكرر لو المصدر على الحد.', l:'بين المصدرين وخرج الحمل.', s:'البادج «المصدر النشط» فوق كل فرعية بيوريكي اختيارها.'},
+  {t:'وصلات سريعة', en:'Wago 221-613', w:'وصلات معزولة سريعة للموصلات، بتسهّل الصيانة والاستبدال.', l:'داخل الفرعية.', s:'—'},
+  {t:'قياس ومرحّل الفرعية', en:'Meter + Relay', w:'تقيس حمل البيت وتفصله لو احتاج الأمر — نفس منطق الوحدة الرئيسية على نطاق أصغر.', l:'قبل خرج الحمل.', s:'قراءة عداد البيت في الجدول.'},
+  {t:'تحكم الفرعية', en:'Sub Controller', w:'وحدة تحكم وتغذية وبطارية داخل كل فرعية، فالفرعية تشتغل مستقلة لو الشبكة أو السحابة وقعت.', l:'داخل الفرعية.', s:'—'}
+ ]},
+ {g:'الأحمال والكابلات', items:[
+  {t:'الأحمال', en:'Loads', w:'الاستهلاك اللي بنقيسه. الكابل المستخدم مجهّز لتوزيع ١٠ شقق على القناتين.', l:'بيت ١ على الفرعية ١، وبيت ٢ على الفرعية ٢.', s:'في المحاكاة بيتين (تبسيط) — سلايدرات الحمل بتغيّر استهلاكهم.'},
+  {t:'كابل التغذية', en:'SWA 2×35 mm²', w:'كابل مدرّع: غلاف خارجي ثم تسليح صلب ثم عزل ثم موصلات نحاس. مناسب للتركيب الخارجي، والفقد فيه صغير.', l:'من الوحدة الرئيسية للفرعيات، ومن الفرعية للبيت.', s:'الفقد الطبيعي اللي بتشوفيه في حالة السلم (١–٢%) هو ده.'},
+  {t:'مركز البيانات والتطبيق', en:'Cloud + App', w:'يجمع قراءات كل الوحدات، يحسب ميزان الطاقة لكل وحدة، ويبعت التنبيه لشركة التوزيع بالتطبيق.', l:'برمجيًا.', s:'لوحة «الميزان» و«التنبيهات» هي اللي بتعرض شغله.'}
+ ]},
+ {g:'إزاي المنظومة بتكتشف الفرق', items:[
+  {t:'دورة القياس', en:'Measurement cycle', w:'كل وحدة تقرأ عداداتها كل ٥ ثواني وتبعت القراءة مع وقتها لمركز البيانات، فالقراءات كلها بتتقارن على نفس المحور الزمني.', l:'—', s:'العدادات في اللوحة بتتحدث كل لحظة في المحاكاة (أسرع من الواقع).'},
+  {t:'ميزان الطاقة', en:'Energy balance', w:'لكل فرعية: الداخل = قناة الوحدة الرئيسية + مساهمة الشمسي أو المولد. الخارج = قراءة عداد البيت. الفرق هو اللي بيتقارن بالحد.', l:'—', s:'جدول «الوحدات» تحت لوحة القراءات.'},
+  {t:'الحد', en:'Threshold', w:'الفرق الطبيعي (فقد الكابل) في حدود ١–٢%. الحد الافتراضي ٨% لازم يستمر ٩٠ ثانية قبل ما يتحول لتنبيه، علشان الحمل العابر ما يعملش إنذار كاذب.', l:'—', s:'سلايدر «حد التنبيه».'},
+  {t:'التنبيه', en:'Alert', w:'التنبيه بيحدد الوحدة، الفترة (من/إلى)، والمقدار بالكيلوواط ساعة، وأقصى نسبة فرق.', l:'—', s:'كارت التنبيه الأحمر.'},
+  {t:'تصنيف النمط', en:'Pattern', w:'لو الفرق نسبة شبه ثابتة من الحمل وبيزيد معاه → نمط يشير لتلاعب في العداد. ولو الفرق قدرة ثابتة لا تتبع الحمل → نمط يشير لحمل غير مقيس على الخط. ولو متغير مع الحمل → يُرجَّح فقد فني.', l:'—', s:'بيظهر في كارت التنبيه بعد ما يتسجل.'},
+  {t:'حدود النظام', en:'Scope', w:'النظام يبلّغ بالفرق ويحدد مكانه ومقداره؛ تحديد السبب الفعلي (توصيل غير قانوني / تلاعب / فقد فني) مسؤولية شركة التوزيع.', l:'—', s:'—'}
+ ]}
+];
+function buildExplain(){
+  let h='';
+  let n=0;
+  EXPLAIN.forEach(function(g){
+    h+='<div class="grp"><h3><i></i>'+g.g+'</h3>';
+    g.items.forEach(function(it){
+      n++;
+      h+='<details class="pcard" id="pc-'+n+'"><summary><span class="num">'+n+'</span>'
+        +'<span>'+it.t+'</span><span class="en">'+it.en+'</span></summary><div class="body">'
+        +'<div class="row"><span class="k">وظيفته</span><span class="v">'+it.w+'</span></div>'
+        +'<div class="row"><span class="k">مكانه</span><span class="v">'+it.l+'</span></div>'
+        +'<div class="row"><span class="k">في المحاكاة</span><span class="v">'+it.s+'</span></div>'
+        +(it.note?'<div class="row"><span class="k">ملاحظة</span><span class="v" style="color:#9fb6cc">'+it.note+'</span></div>':'')
+        +'</div></details>';
+    });
+    h+='</div>';
+  });
+  h+='<div class="note">الأرقام في المحاكاة محسوبة من نموذج مبسّط (قدرة المصادر، منحنى الحمل اليومي، فقد الكابل) وليست قياسًا ميدانيًا. التوصيلات مأخوذة من موديل المنظومة اللي بعتّيه.</div>';
+  $('explainHost').innerHTML=h;
+}
+
+/* =========================================================
+   التحكم
+   ========================================================= */
+function setGrid(up){
+  S.gridUp=up;
+  $('bGrid').classList.toggle('on',!up);
+  $('bGrid').textContent=up?'قطع الشبكة':'توصيل الشبكة';
+  $('vGrid').textContent=up?'متصلة':'مقطوعة';
+  if(!up) addLog('انقطاع الشبكة','bad'); else addLog('الشبكة رجعت','good');
+}
+function setGen(mode){
+  S.genMode=mode; S.genStart=0;
+  if(mode!=='on') S.genRunning=false;
+  $('vGen').textContent=mode==='auto'?'تلقائي':(mode==='on'?'تشغيل يدوي':'متوقف');
+  Array.prototype.forEach.call($('genRow').children,function(b){
+    b.classList.toggle('on',b.dataset.g===mode);
+  });
+}
+function setChannel(n,on){
+  if(n===1){ S.ssr1=on; $('bS1').classList.toggle('on',!on); $('bS1').textContent=on?'فصل القناة':'توصيل القناة'; $('vS1').textContent=on?'موصولة':'مفصولة'; }
+  else { S.ssr2=on; $('bS2').classList.toggle('on',!on); $('bS2').textContent=on?'فصل القناة':'توصيل القناة'; $('vS2').textContent=on?'موصولة':'مفصولة'; }
+  addLog((on?'توصيل':'فصل')+' القناة '+(n===1?'١':'٢')+' من الوحدة الرئيسية',on?'good':'');
+}
+function setHour(h){ S.t=Math.floor(h)*3600+Math.floor((h%1)*60)*60; }
+function clearFaults(){ S.tap1=0; S.tamper2=1; addLog('إلغاء الأعطال — كل القراءات رجعت طبيعية','good'); }
+function resetAll(){
+  S.t=9*3600; S.peak1=1.9; S.peak2=1.5; S.thr=8;
+  S.gridUp=true; S.breaker=true; S.overT=0;
+  S.genMode='auto'; S.genRunning=false; S.genStart=0;
+  S.ssr1=true; S.ssr2=true; S.tap1=0; S.tamper2=1;
+  SUB.s1.src=null; SUB.s1.swAt=-1e9; SUB.s1.det={over:0,under:0,open:null};
+  SUB.s2.src=null; SUB.s2.swAt=-1e9; SUB.s2.det={over:0,under:0,open:null};
+  E.grid=E.solar=E.gen=E.sub1=E.sub2=0;
+  LOG.length=0; ALERTS.length=0; CHART.length=0; chartT=0;
+  $('rL1').value=1.9; $('rL2').value=1.5; $('rThr').value=8;
+  $('vL1').textContent='1.9 kW'; $('vL2').textContent='1.5 kW'; $('vThr').textContent='8%';
+  setGrid(true); setGen('auto'); setChannel(1,true); setChannel(2,true);
+  addLog('تشغيل المحاكاة','good');
+}
+
+function bindUI(){
+  $('btnPlay').addEventListener('click',function(){
+    S.running=!S.running;
+    this.textContent=S.running?'إيقاف مؤقت':'تشغيل';
+    this.classList.toggle('on',S.running);
+  });
+  Array.prototype.forEach.call($('speedRow').children,function(b){
+    b.addEventListener('click',function(){
+      S.speed=parseInt(b.dataset.sp,10);
+      Array.prototype.forEach.call($('speedRow').children,function(x){x.classList.toggle('on',x===b);});
+      $('vSpeed').textContent='×'+S.speed;
+    });
+  });
+  $('rHour').addEventListener('input',function(){ setHour(parseFloat(this.value)); });
+  $('rL1').addEventListener('input',function(){ S.peak1=parseFloat(this.value); $('vL1').textContent=S.peak1.toFixed(1)+' kW'; });
+  $('rL2').addEventListener('input',function(){ S.peak2=parseFloat(this.value); $('vL2').textContent=S.peak2.toFixed(1)+' kW'; });
+  $('rThr').addEventListener('input',function(){ S.thr=parseInt(this.value,10); $('vThr').textContent=S.thr+'%'; });
+  $('bGrid').addEventListener('click',function(){ setGrid(!S.gridUp); });
+  $('bBreaker').addEventListener('click',function(){
+    S.breaker=true; S.overT=0; addLog('إعادة توصيل القاطع','good');
+  });
+  Array.prototype.forEach.call($('genRow').children,function(b){
+    b.addEventListener('click',function(){ setGen(b.dataset.g); });
+  });
+  $('bS1').addEventListener('click',function(){ setChannel(1,!S.ssr1); });
+  $('bS2').addEventListener('click',function(){ setChannel(2,!S.ssr2); });
+  $('scTap').addEventListener('click',function(){
+    S.tap1=S.tap1>0?0:750;
+    this.classList.toggle('on',S.tap1>0);
+    this.textContent=S.tap1>0?'إلغاء التوصيل غير القانوني':'توصيل غير قانوني على الفرعية ١';
+    addLog(S.tap1>0?'حمل 750 W غير مقيس اتوصل على خط الفرعية ١':'اتشال الحمل غير المقيس','bad');
+  });
+  $('scTamper').addEventListener('click',function(){
+    S.tamper2=S.tamper2<1?1:0.78;
+    this.classList.toggle('on',S.tamper2<1);
+    this.textContent=S.tamper2<1?'إلغاء التلاعب':'تلاعب في عداد الفرعية ٢';
+    addLog(S.tamper2<1?'عداد الفرعية ٢ بقى يقرأ 78% من الحمل الفعلي':'عداد الفرعية ٢ رجع طبيعي','bad');
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-sc]'),function(b){
+    b.addEventListener('click',function(){ scenario(b.dataset.sc); });
+  });
+  $('btnDemo').addEventListener('click',function(){ startDemo(); });
+  window.addEventListener('resize',function(){ drawChart(); });
+  document.addEventListener('visibilitychange',function(){ last=performance.now(); });
+}
+function scenario(k){
+  if(k==='normal'){ resetAll(); setHour(12); }
+  else if(k==='solar'){ resetAll(); setHour(11.5); addLog('الشمس طلعت — الفرعية ١ هتتحول للشمسي','good'); }
+  else if(k==='night'){ setHour(20.5); addLog('بالليل — الشمسي وقف، الفرعية ١ رجعت للشبكة'); }
+  else if(k==='outage'){ setGrid(false); }
+  else if(k==='overload'){ S.peak1=2.6; S.peak2=2.6; $('rL1').value=2.6; $('rL2').value=2.6;
+    $('vL1').textContent='2.6 kW'; $('vL2').textContent='2.6 kW'; addLog('رفع الحمل — راقبي حمل القاطع','bad'); }
+  else if(k==='clear'){ clearFaults(); $('scTap').classList.remove('on'); $('scTamper').classList.remove('on');
+    $('scTap').textContent='توصيل غير قانوني على الفرعية ١'; $('scTamper').textContent='تلاعب في عداد الفرعية ٢'; }
+}
+
+/* =========================================================
+   العرض التلقائي (نفس السكربت اللي بيتعمل منه الفيديو)
+   ========================================================= */
+const DEMO=[
+ {at:0,  cap:'المنظومة في الحالة الطبيعية', sub:'الشبكة بتغذي البيتين، والقراءات متطابقة', run:function(){ resetAll(); setHour(7.15); }},
+ {at:7,  cap:'الشمس طلعت', sub:'الفرعية ١ حوّلت مصدرها للشمسي تلقائيًا', run:function(){ setHour(11.2); }},
+ {at:15, cap:'مصدرين مختلفين في نفس اللحظة', sub:'الفرعية ١ على الشمسي، والفرعية ٢ على الشبكة', run:function(){} },
+ {at:23, cap:'الشبكة قطعت', sub:'الفرعية ٢ هتستنى المولد يبدأ', run:function(){ setGrid(false); }},
+ {at:31, cap:'المولد بدأ تلقائيًا', sub:'التحويل تم في ٦ ثواني — الفرعية ٢ بقت على المولد', run:function(){}},
+ {at:39, cap:'التغذية مستمرة', sub:'مفيش بيت قطع عنه الكهرباء', run:function(){}},
+ {at:46, cap:'توصيل غير قانوني على خط الفرعية ١', sub:'750 واط بتتسحب قبل العداد', run:function(){ S.tap1=750; addLog('حمل 750 W غير مقيس اتوصل على خط الفرعية ١','bad'); }},
+ {at:54, cap:'القراءة الرئيسية أعلى من مجموع الفرعيات', sub:'الفرق عدّى الحد وبدأ التتبع', run:function(){}},
+ {at:62, cap:'تنبيه: الوحدة، الفترة، والمقدار', sub:'النظام بيحدد مكان الفقد وكميته', run:function(){}},
+ {at:70, cap:'تصنيف النمط', sub:'قدرة ثابتة لا تتبع الحمل → حمل غير مقيس', run:function(){}},
+ {at:78, cap:'الشبكة رجعت', sub:'والفرعية ٢ رجعت عليها تلقائيًا', run:function(){ setGrid(true); }},
+ {at:85, cap:'GRIDEX', sub:'نظام واحد. تحكم كامل في الطاقة.', run:function(){ clearFaults(); }}
+];
+let DEMO_ON=false, DT=0, DSTEP=0;
+function startDemo(){
+  DEMO_ON=true; DT=0; DSTEP=0;
+  S.running=true; S.speed=60;
+  $('vSpeed').textContent='×60';
+  $('cap').style.display='block';
+  resetAll();
+}
+function stopDemo(){
+  DEMO_ON=false; $('cap').style.display='none';
+}
+function demoStep(dtReal){
+  if(!DEMO_ON) return;
+  DT+=dtReal;
+  while(DSTEP<DEMO.length && DEMO[DSTEP].at<=DT){
+    const d=DEMO[DSTEP++];
+    if(d.run) d.run();
+    $('cap').innerHTML=d.cap+(d.sub?'<small>'+d.sub+'</small>':'');
+  }
+  if(DSTEP>=DEMO.length && DT>DEMO[DEMO.length-1].at+6) stopDemo();
+}
+
+/* =========================================================
+   الحلقة
+   ========================================================= */
+let last=performance.now(), acc=0;
+function frame(now){
+  const dtReal=Math.min(0.2,(now-last)/1000); last=now;
+  if(DEMO_ON){ demoStep(dtReal); step(dtReal*S.speed); render(); }
+  else if(S.running){ step(dtReal*S.speed); acc+=dtReal; if(acc>0.05){ acc=0; render(); } }
+  requestAnimationFrame(frame);
+}
+
+/* =========================================================
+   واجهة برمجية للتصوير (فيديو)
+   ========================================================= */
+window.GRIDEX={
+  ready:true,
+  state:S, sub:SUB, p:P,
+  set:function(o){ Object.assign(S,o); },
+  reset:resetAll,
+  hideUI:function(b){ document.body.classList.toggle('rec',!!b); },
+  caption:function(t,s){ const c=$('cap'); c.style.display=t?'block':'none'; c.innerHTML=t+(s?'<small>'+s+'</small>':''); },
+  seekHour:setHour,
+  /** يبدأ سكربت العرض من الأول بدون مؤقت */
+  beginCapture:function(){ DEMO_ON=false; DT=0; DSTEP=0; S.running=true; S.speed=60; resetAll();
+    document.body.classList.add('rec'); $('cap').style.display='block'; },
+  /** إطار واحد: 1/30 ثانية من زمن العرض (=2 ثانية محاكاة عند ×60) */
+  frameStep:function(){ step(2); render(); },
+  endCapture:function(){ DEMO_ON=false; document.body.classList.remove('rec'); $('cap').style.display='none'; },
+  focus:function(name){
+    const sets={
+      solar:{nodes:['solar'],wires:['w-solar']},
+      main:{nodes:['main','grid'],wires:['w-grid','w-ch1','w-ch2']},
+      subs:{nodes:['sub1','sub2','h1','h2'],wires:['w-load1','w-load2','w-ch1','w-ch2','w-solar','w-gen']},
+      none:null
+    };
+    S.focus=sets[name]||null; render();
+  },
+  fade:function(v){ $('fade').style.opacity=v; },
+  scrollTo:function(id,off){ const el=$(id); if(el) window.scrollTo(0, el.getBoundingClientRect().top+window.scrollY-(off||0)); },
+  info:function(){ return {caption:$('cap').textContent, t:S.t, p:P, s1:SUB.s1, s2:SUB.s2, alerts:ALERTS.length}; }
+};
+
+/* =========================================================
+   تشغيل
+   ========================================================= */
+buildDiagram();
+buildMeters();
+buildExplain();
+bindUI();
+render();
+requestAnimationFrame(frame);
+})();
+
+</script>
+</body>
+</html>
