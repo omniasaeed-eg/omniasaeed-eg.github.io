@@ -227,7 +227,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .cmpmid .barwrap i#cmBar2{background:#ff5f6d}
 .cmpmid .note2{font-size:10.5px;color:var(--mute2);line-height:1.5}
 .cmpmid.bad .note2{color:#ffc2c7}
-.cmptable{margin-top:10px}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:10px}
+.tablewrap .cmptable{margin-top:0;min-width:560px}
 .cmptable td.n,.cmptable th{white-space:nowrap}
 .cmptable tr.bad td{color:#ffb9c0}
 .cmpnote{margin-top:9px}
@@ -458,10 +459,12 @@ footer{margin-top:22px;font-size:11.5px;color:var(--mute2);text-align:center;lin
 
     </div>
 
-    <table class="subtable cmptable" id="cmpTable">
-      <thead><tr><th>البيت</th><th>العدّاد التقليدي</th><th>GRIDEX — الاستهلاك الفعلي</th><th>الفرق</th><th>حالة GRIDEX</th></tr></thead>
-      <tbody></tbody>
-    </table>
+    <div class="tablewrap">
+      <table class="subtable cmptable" id="cmpTable">
+        <thead><tr><th>البيت</th><th>العدّاد التقليدي</th><th>GRIDEX — الاستهلاك الفعلي</th><th>الفرق</th><th>حالة GRIDEX</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
 
     <div class="note cmpnote">الرقم اللي في النص هو نفس الطاقة اللي عدادات البيوت مش شايفاها: العدّاد التقليدي بيسجّلها على المبنى ومش بيقدر يحدد مصدرها ولا مقدارها، وعداد GRIDEX بيحدد الفرع اللي عليها ويقيسها بالكيلوواط ساعة. في الحالات الطبيعية الرقمين متطابقين لأن مفيش حد طاقة مش مقيس.</div>
   </section>
