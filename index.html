@@ -1018,9 +1018,10 @@ function renderCompare(){
   const m1=E.sub1, m2=E.sub2;
   const metTot=m1+m2;
   const missTot=Math.max(0,inTot-metTot);
-  const natTot=Math.min(missTot,E.nat1+E.nat2);
-  const illegal=Math.max(0,missTot-natTot);
   const act1=Math.max(0,E.in1-E.nat1), act2=Math.max(0,E.in2-E.nat2);
+  /* الطاقة اللي دخلت الفرعين ومحصلتش على قراءة في عداد البيت */
+  const illegal=Math.max(0,(act1-m1)+(act2-m2));
+  const show=function(v){ return v<0.005?0:v; };
 
   const b1=cmpBranch('s1'), b2=cmpBranch('s2');
   const who=[];
@@ -1037,8 +1038,8 @@ function renderCompare(){
   $('cvOwner').textContent=kwh(missTot);
   $('cvOwner').classList.toggle('bad',illegal>0.01);
   $('cvFoot').textContent=hit
-    ? 'سجّل الفاقد على المبنى كله ومفيش قراءة تقول منه الفرع ولا المقدار — الحالة عنده «طبيعية».'
-    : 'بيسجّل الإجمالي وبس: الفاقد بيتوزّع على المبنى كله، ومفيش قراءة تقول منه الفرع ولا المقدار.';
+    ? 'سجّل الفاقد على المبنى كله ومفيش قراءة تقول منه الفرع ولا المقدار — الحالة عنده «طبيعية». فقد الكابل والاستهلاك اللي مش مقيس مخلوطين في رقم واحد.'
+    : 'بيسجّل الإجمالي وبس. الرقم اللي فوق مخلوط: فقد الكابل العادي وأي استهلاك مش مقيس في رقم واحد، ومفيش قراءة تفصلهم.';
 
   /* ---- عدّاد GRIDEX ---- */
   $('gdE').innerHTML=inTot.toFixed(3)+'<span> kWh</span>';
@@ -1051,7 +1052,7 @@ function renderCompare(){
     $('gdDet').textContent='لا يوجد فرق فوق الحد';
     $('gdWhere').textContent='—';
   }
-  $('gdAmt').textContent=kwh(illegal);
+  $('gdAmt').textContent=kwh(show(illegal));
   $('gdB1').textContent=kwh(act1);
   $('gdB2').textContent=kwh(act2);
   $('gdOwner').textContent=kwh(0);
@@ -1064,14 +1065,14 @@ function renderCompare(){
   $('gdCard').classList.toggle('hit',hit);
 
   /* ---- المنتصف ---- */
-  $('cmGap').innerHTML=illegal.toFixed(3)+'<span> kWh</span>';
+  $('cmGap').innerHTML=show(illegal).toFixed(3)+'<span> kWh</span>';
   const pctOf=function(v){ return inTot>0?Math.min(100,Math.max(0,v/inTot*100)):0; };
   $('cmBar1').style.width=pctOf(metTot)+'%';
   $('cmBar2').style.width=pctOf(illegal)+'%';
   $('cmWrap').classList.toggle('bad',illegal>0.01);
   $('cmNote').textContent=hit
     ? ('العدّاد التقليدي مش شايفها · GRIDEX محدّدها على '+hitTxt)
-    : 'العدّادان متطابقان — مفيش فرق غير مفسّر';
+    : 'العدّادان متطابقان — مفيش طاقة مش مقيسة';
 
   /* ---- جدول البيوت ---- */
   const rows=[{n:'بيت ١ — الفرعية ١', m:m1, a:act1, b:b1},
