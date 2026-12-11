@@ -188,6 +188,59 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .note{font-size:12px;color:var(--mute);background:rgba(79,176,255,.06);border:1px solid rgba(79,176,255,.18);
   border-radius:10px;padding:9px 11px;margin-top:9px}
 
+
+/* ---------- comparison: conventional vs GRIDEX ---------- */
+.cmpgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:stretch}
+.cmpcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 13px;position:relative;overflow:hidden}
+.cmpcard h3{font-size:13px;padding-inline-end:64px}
+.cmpcard .sub2{font-size:10.5px;color:var(--mute2);margin-top:2px}
+.cmpcard .big{font-size:25px;font-weight:700;margin:9px 0 1px;direction:ltr;text-align:right;letter-spacing:.3px;font-variant-numeric:tabular-nums}
+.cmpcard .big span{font-size:11px;color:var(--mute);font-weight:400;margin-inline-start:3px}
+.cmpcard .cap2{font-size:10.5px;color:var(--mute2);margin-bottom:2px}
+.cmpcard dl{margin:9px 0 0;display:grid;gap:0}
+.cmpcard dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:11.5px;
+  border-top:1px solid rgba(120,180,255,.09);padding:5px 0}
+.cmpcard dl .k{color:var(--mute);flex:0 0 auto}
+.cmpcard dl .v{font-weight:700;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+.cmpcard dl .v.rtl{direction:rtl;text-align:left;font-weight:600;font-size:11.5px}
+.cmpcard dl .v.bad{color:var(--red)}
+.cmpcard dl .v.good{color:var(--green)}
+.cmpcard .cmpfoot{margin-top:9px;font-size:10.5px;color:var(--mute2);line-height:1.5;
+  background:rgba(0,0,0,.2);border-radius:8px;padding:6px 8px}
+.cmpcard.conv{border-color:rgba(255,179,71,.34);background:linear-gradient(180deg,rgba(255,179,71,.07),rgba(255,255,255,.03))}
+.cmpcard.gdx{border-color:rgba(79,176,255,.42);background:linear-gradient(180deg,rgba(79,176,255,.10),rgba(255,255,255,.03))}
+.cmpcard.gdx.hit{border-color:rgba(255,95,109,.62);box-shadow:0 0 0 2px rgba(255,95,109,.14)}
+.cmpcard .tag{position:absolute;inset-inline-end:12px;top:12px;font-size:9.5px;padding:2px 7px;border-radius:6px;font-weight:700}
+.tag.ok{background:rgba(53,211,154,.16);color:#b6f0da;border:1px solid rgba(53,211,154,.4)}
+.tag.no{background:rgba(255,179,71,.14);color:#ffd79a;border:1px solid rgba(255,179,71,.4)}
+.tag.bad{background:rgba(255,95,109,.2);color:#ffd8dc;border:1px solid rgba(255,95,109,.55)}
+.cmpmid{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;text-align:center;
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.02));border:1px solid var(--line);
+  border-radius:var(--r);padding:12px 10px}
+.cmpmid .lab{font-size:10.5px;color:var(--mute);line-height:1.5}
+.cmpmid .v{font-size:29px;font-weight:700;direction:ltr;letter-spacing:.4px;color:var(--green);font-variant-numeric:tabular-nums}
+.cmpmid .v span{font-size:11px;color:var(--mute);font-weight:400}
+.cmpmid.bad .v{color:var(--red)}
+.cmpmid .barwrap{width:100%;height:9px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden;display:flex}
+.cmpmid .barwrap i{display:block;height:100%;width:0;transition:width .3s}
+.cmpmid .barwrap i#cmBar1{background:#4fb0ff}
+.cmpmid .barwrap i#cmBar2{background:#ff5f6d}
+.cmpmid .note2{font-size:10.5px;color:var(--mute2);line-height:1.5}
+.cmpmid.bad .note2{color:#ffc2c7}
+.cmptable{margin-top:10px}
+.cmptable td.n,.cmptable th{white-space:nowrap}
+.cmptable tr.bad td{color:#ffb9c0}
+.cmpnote{margin-top:9px}
+@media (max-width:820px){
+  .cmpgrid{grid-template-columns:1fr}
+  .cmpcard.conv{order:1}
+  .cmpcard.gdx{order:2}
+  .cmpmid{order:3}
+  .cmpcard .big{font-size:23px}
+  .cmptable{font-size:11.5px}
+  .cmptable th,.cmptable td{padding:5px 4px}
+}
+
 /* ---------- caption / demo ---------- */
 #cap{position:fixed;left:50%;transform:translateX(-50%);bottom:26px;z-index:60;max-width:min(760px,92vw);
   background:rgba(6,14,24,.94);border:1px solid rgba(255,179,71,.55);border-radius:14px;padding:13px 20px;
@@ -351,6 +404,68 @@ footer{margin-top:22px;font-size:11.5px;color:var(--mute2);text-align:center;lin
     </table>
   </section>
 
+  <!-- ===== comparison: conventional meter vs GRIDEX ===== -->
+  <section id="secCompare">
+    <div class="sechead">
+      <h2>نفس المبنى من عدّادين</h2>
+      <span class="hint">العدّاد التقليدي وعداد GRIDEX بيقرأوا نفس نقطة الدخل في نفس اللحظة — الفرق في اللي كل واحد فيهم يقدر يقوله</span>
+    </div>
+
+    <div class="cmpgrid">
+
+      <div class="cmpcard conv" id="cvCard">
+        <span class="tag no" id="cvTag">لا يكشف</span>
+        <h3>العدّاد التقليدي</h3>
+        <div class="sub2">عدّاد شركة التوزيع على دخل المبنى</div>
+        <div class="big" id="cvE">0.000<span> kWh</span></div>
+        <div class="cap2">إجمالي الطاقة المسجّلة على المبنى</div>
+        <dl>
+          <div><span class="k">القراءة الآن</span><span class="v" id="cvNow">0 W</span></div>
+          <div><span class="k">كشف الفرق</span><span class="v rtl" id="cvDet">لا يكشف أي فرق</span></div>
+          <div><span class="k">مكان الفرق</span><span class="v rtl" id="cvWhere">غير معروف — المبنى كله</span></div>
+          <div><span class="k">مقدار الفرق</span><span class="v rtl" id="cvAmt">غير مقيس</span></div>
+          <div><span class="k">فاتورة بيت ١</span><span class="v" id="cvB1">0.000 kWh</span></div>
+          <div><span class="k">فاتورة بيت ٢</span><span class="v" id="cvB2">0.000 kWh</span></div>
+          <div><span class="k">فاقد غير مفسّر على المبنى</span><span class="v" id="cvOwner">0.000 kWh</span></div>
+        </dl>
+        <div class="cmpfoot" id="cvFoot">بيسجّل الإجمالي وبس: الفاقد بيتوزّع على المبنى كله، ومفيش قراءة تقول منه الفرع ولا المقدار.</div>
+      </div>
+
+      <div class="cmpmid" id="cmWrap">
+        <div class="lab">طاقة داخلة المبنى<br>عدادات البيوت مش شايفاها</div>
+        <div class="v" id="cmGap">0.000<span> kWh</span></div>
+        <div class="barwrap"><i id="cmBar1"></i><i id="cmBar2"></i></div>
+        <div class="note2" id="cmNote">العدّادان متطابقان — مفيش فرق غير مفسّر</div>
+      </div>
+
+      <div class="cmpcard gdx" id="gdCard">
+        <span class="tag ok" id="gdTag">متوازن</span>
+        <h3>عداد GRIDEX الذكي</h3>
+        <div class="sub2">قياس على دخل كل فرعية وخروجها</div>
+        <div class="big" id="gdE">0.000<span> kWh</span></div>
+        <div class="cap2">إجمالي الطاقة المسجّلة على المبنى</div>
+        <dl>
+          <div><span class="k">القراءة الآن</span><span class="v" id="gdNow">0 W</span></div>
+          <div><span class="k">كشف الفرق</span><span class="v rtl" id="gdDet">لا يوجد فرق فوق الحد</span></div>
+          <div><span class="k">مكان الفرق</span><span class="v rtl" id="gdWhere">—</span></div>
+          <div><span class="k">مقدار الفرق</span><span class="v" id="gdAmt">0.000 kWh</span></div>
+          <div><span class="k">فاتورة بيت ١</span><span class="v" id="gdB1">0.000 kWh</span></div>
+          <div><span class="k">فاتورة بيت ٢</span><span class="v" id="gdB2">0.000 kWh</span></div>
+          <div><span class="k">فاقد غير مفسّر على المبنى</span><span class="v good" id="gdOwner">0.000 kWh</span></div>
+        </dl>
+        <div class="cmpfoot" id="gdFoot">الفاتورة على القراءة الفعلية للفرع، والفرق بيتحمّله الفرع اللي اتحسب عليه.</div>
+      </div>
+
+    </div>
+
+    <table class="subtable cmptable" id="cmpTable">
+      <thead><tr><th>البيت</th><th>العدّاد التقليدي</th><th>GRIDEX — الاستهلاك الفعلي</th><th>الفرق</th><th>حالة GRIDEX</th></tr></thead>
+      <tbody></tbody>
+    </table>
+
+    <div class="note cmpnote">الرقم اللي في النص هو نفس الطاقة اللي عدادات البيوت مش شايفاها: العدّاد التقليدي بيسجّلها على المبنى ومش بيقدر يحدد مصدرها ولا مقدارها، وعداد GRIDEX بيحدد الفرع اللي عليها ويقيسها بالكيلوواط ساعة. في الحالات الطبيعية الرقمين متطابقين لأن مفيش حد طاقة مش مقيس.</div>
+  </section>
+
   <!-- ===== chart ===== -->
   <section id="secChart">
     <div class="sechead">
@@ -423,7 +538,7 @@ const SUB={
 };
 const P={gridIn:0, ch1:0, ch2:0, solarAvail:0, solarOut:0, genOut:0, curtailed:0,
          sub1:0, sub2:0, l1:0, l2:0, totalIn:0, totalOut:0, loss:0, lossPct:0};
-const E={grid:0, solar:0, gen:0, sub1:0, sub2:0};
+const E={grid:0, solar:0, gen:0, sub1:0, sub2:0, in1:0, in2:0, nat1:0, nat2:0};
 const LOG=[]; const ALERTS=[]; const CHART=[]; let chartT=0;
 
 const SOLAR_KWP=4.8, DERATE=0.85, INV_MAX=5000, GEN_W=3000, BREAKER_W=20*220, VOLT=220;
@@ -547,6 +662,10 @@ function step(dt){
   const kh=dt/3600000;   /* Wh -> kWh */
   E.grid+=P.gridIn*kh; E.solar+=P.solarOut*kh; E.gen+=P.genOut*kh;
   E.sub1+=P.sub1*kh;   E.sub2+=P.sub2*kh;
+  /* للطاقة الداخلة لكل فرعية وفقد الكابل الطبيعي (١.٢٪ + ٥ واط) */
+  E.in1+=SUB.s1.inP*kh; E.in2+=SUB.s2.inP*kh;
+  E.nat1+=(0.012*SUB.s1.inP+(SUB.s1.inP>1?5:0))*kh;
+  E.nat2+=(0.012*SUB.s2.inP+(SUB.s2.inP>1?5:0))*kh;
 
   /* ---- كشف الفقد ---- */
   detect('s1',SUB.s1,dt);
@@ -877,6 +996,97 @@ function renderLog(){
   }).join('')||'<li><span class="x" style="color:#6b829b">لسه مفيش أحداث.</span></li>';
 }
 
+
+/* =========================================================
+   المقارنة: العدّاد التقليدي قصاد عداد GRIDEX
+   ========================================================= */
+function cmpBranch(key){
+  const sb=key==='s1'?SUB.s1:SUB.s2;
+  const inP=sb.inP, outP=sb.outP;
+  const loss=Math.max(0,inP-outP);
+  const pct=inP>250?loss/inP*100:0;
+  let st='ok';
+  if(sb.det.open) st='open';
+  else if(inP>250&&pct>S.thr) st='track';
+  return {inP:inP, loss:loss, pct:pct, st:st, sec:Math.round(sb.det.over)};
+}
+function renderCompare(){
+  if(!$('cvCard')) return;
+  const kwh=function(v){ return v.toFixed(3)+' kWh'; };
+
+  const inTot=E.grid+E.solar+E.gen;
+  const m1=E.sub1, m2=E.sub2;
+  const metTot=m1+m2;
+  const missTot=Math.max(0,inTot-metTot);
+  const natTot=Math.min(missTot,E.nat1+E.nat2);
+  const illegal=Math.max(0,missTot-natTot);
+  const act1=Math.max(0,E.in1-E.nat1), act2=Math.max(0,E.in2-E.nat2);
+
+  const b1=cmpBranch('s1'), b2=cmpBranch('s2');
+  const who=[];
+  if(b1.st!=='ok') who.push({n:'١', house:'بيت ١', b:b1});
+  if(b2.st!=='ok') who.push({n:'٢', house:'بيت ٢', b:b2});
+  const hit=who.length>0;
+  const hitTxt=who.map(function(w){ return 'الفرعية '+w.n+' — '+w.house; }).join(' و ');
+
+  /* ---- العدّاد التقليدي ---- */
+  $('cvE').innerHTML=inTot.toFixed(3)+'<span> kWh</span>';
+  $('cvNow').textContent=fmtW(P.totalIn)+' W';
+  $('cvB1').textContent=kwh(m1);
+  $('cvB2').textContent=kwh(m2);
+  $('cvOwner').textContent=kwh(missTot);
+  $('cvOwner').classList.toggle('bad',illegal>0.01);
+  $('cvFoot').textContent=hit
+    ? 'سجّل الفاقد على المبنى كله ومفيش قراءة تقول منه الفرع ولا المقدار — الحالة عنده «طبيعية».'
+    : 'بيسجّل الإجمالي وبس: الفاقد بيتوزّع على المبنى كله، ومفيش قراءة تقول منه الفرع ولا المقدار.';
+
+  /* ---- عدّاد GRIDEX ---- */
+  $('gdE').innerHTML=inTot.toFixed(3)+'<span> kWh</span>';
+  $('gdNow').textContent=fmtW(P.totalIn)+' W';
+  if(hit){
+    const w=who[0];
+    $('gdDet').textContent=(w.b.st==='open'?'تنبيه مفتوح':'فرق قيد التتبع')+' — '+w.b.pct.toFixed(1)+'%';
+    $('gdWhere').textContent=hitTxt;
+  } else {
+    $('gdDet').textContent='لا يوجد فرق فوق الحد';
+    $('gdWhere').textContent='—';
+  }
+  $('gdAmt').textContent=kwh(illegal);
+  $('gdB1').textContent=kwh(act1);
+  $('gdB2').textContent=kwh(act2);
+  $('gdOwner').textContent=kwh(0);
+  $('gdFoot').textContent=hit
+    ? 'الفرق اتحدد على '+hitTxt+' بمقدار '+kwh(illegal)+'، والفاتورة على القراءة الفعلية للفرع.'
+    : 'الفاتورة على القراءة الفعلية للفرع، والفرق بيتحمّله الفرع اللي اتحسب عليه.';
+
+  $('gdTag').className='tag '+(hit?'bad':'ok');
+  $('gdTag').textContent=hit?'كشف فرق':'متوازن';
+  $('gdCard').classList.toggle('hit',hit);
+
+  /* ---- المنتصف ---- */
+  $('cmGap').innerHTML=illegal.toFixed(3)+'<span> kWh</span>';
+  const pctOf=function(v){ return inTot>0?Math.min(100,Math.max(0,v/inTot*100)):0; };
+  $('cmBar1').style.width=pctOf(metTot)+'%';
+  $('cmBar2').style.width=pctOf(illegal)+'%';
+  $('cmWrap').classList.toggle('bad',illegal>0.01);
+  $('cmNote').textContent=hit
+    ? ('العدّاد التقليدي مش شايفها · GRIDEX محدّدها على '+hitTxt)
+    : 'العدّادان متطابقان — مفيش فرق غير مفسّر';
+
+  /* ---- جدول البيوت ---- */
+  const rows=[{n:'بيت ١ — الفرعية ١', m:m1, a:act1, b:b1},
+              {n:'بيت ٢ — الفرعية ٢', m:m2, a:act2, b:b2}];
+  $('cmpTable').querySelector('tbody').innerHTML=rows.map(function(r){
+    const d=Math.max(0,r.a-r.m);
+    const bad=d>0.01;
+    const st=r.b.st==='open'?'تنبيه مفتوح'
+            :(r.b.st==='track'?('قيد التتبع — '+r.b.sec+' ث')
+            :(bad?'فرق اتحدد':'طبيعي'));
+    return '<tr class="'+(bad?'bad':'')+'"><td>'+r.n+'</td><td class="n">'+kwh(r.m)+'</td><td class="n">'+kwh(r.a)
+      +'</td><td class="n">'+(bad?'+':'')+kwh(d)+'</td><td>'+st+'</td></tr>';
+  }).join('');
+}
+
 /* =========================================================
    الرسم الكامل
    ========================================================= */
@@ -976,6 +1186,7 @@ function render(){
       +'</td><td class="n">'+fmtW(loss)+'</td><td class="n">'+pct.toFixed(1)+'%</td><td>'+(bad2?'فوق الحد':'طبيعي')+'</td></tr>';
   }).join('');
 
+  renderCompare();
   drawChart();
   renderAlerts();
   renderLog();
@@ -1079,7 +1290,7 @@ function resetAll(){
   S.ssr1=true; S.ssr2=true; S.tap1=0; S.tamper2=1;
   SUB.s1.src=null; SUB.s1.swAt=-1e9; SUB.s1.det={over:0,under:0,open:null};
   SUB.s2.src=null; SUB.s2.swAt=-1e9; SUB.s2.det={over:0,under:0,open:null};
-  E.grid=E.solar=E.gen=E.sub1=E.sub2=0;
+  E.grid=E.solar=E.gen=E.sub1=E.sub2=E.in1=E.in2=E.nat1=E.nat2=0;
   LOG.length=0; ALERTS.length=0; CHART.length=0; chartT=0;
   $('rL1').value=1.9; $('rL2').value=1.5; $('rThr').value=8;
   $('vL1').textContent='1.9 kW'; $('vL2').textContent='1.5 kW'; $('vThr').textContent='8%';
